@@ -2,8 +2,8 @@
   fits <- getCurveFits(res)
 
   purrr::map_dbl(fits, function(x) {
-    yfit =  getFitValues(x$model)
-    y =  getY(x$model)
+    yfit =  .fitFittedValues(x$model)
+    y =  .fitData(x$model)$y
     n <- length(y)
 
     sigmaFit <- sqrt(1/n*sum((y - yfit)^2))

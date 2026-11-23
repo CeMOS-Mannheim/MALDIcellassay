@@ -19,7 +19,8 @@ fitCurve(
   allowNoMatches = TRUE,
   normMeth = c("mz", "TIC", "median", "none"),
   SinglePointRecal = TRUE,
-  verbose = TRUE
+  verbose = TRUE,
+  fitEngine = c("nplr", "drc")
 )
 }
 \arguments{
@@ -53,6 +54,14 @@ Set to "M" if you dont want changes in your concentrations.}
 \item{SinglePointRecal}{Logical, perform single point recalibration to normMz}
 
 \item{verbose}{Logical, print logs to console.}
+
+\item{fitEngine}{Character, the engine used for the dose-response
+curves. \code{nplr} (default) or \code{drc}. Both fit the same
+family of curves; they differ in the optimiser and
+in the diagnostics they offer. See
+\code{getCurveFits()} for the model of a single
+m/z value and \code{getFitEngine()} for the engine
+an assay was fitted with.}
 }
 \value{
 Object of class \code{MALDIassay}.

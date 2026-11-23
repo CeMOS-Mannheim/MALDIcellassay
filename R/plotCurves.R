@@ -10,7 +10,6 @@
 #' @importFrom ggplot2 geom_errorbar geom_point ggplot aes geom_line scale_x_continuous theme element_text labs
 #' @importFrom dplyr group_by summarise n
 #' @importFrom tibble tibble
-#' @importFrom nplr getGoodness getEstimates getXcurve getYcurve getX getY convertToProp
 #' @export
 #' @examples
 #' 
@@ -46,10 +45,13 @@ plotCurves <- function(object, mzIdx = NULL, errorbars = c("none", "sd", "sem"))
     max <- max(df$value)
     
     fc <- calculateFC(model)
-    R2 <- getGoodness(model)[[1]]
+    R2 <- .fitGoodness(model)$gof
     
-    df_C <- tibble(xC = getXcurve(model), yC = getYcurve(model))
-    df_P <- tibble(x = getX(model), y = getY(model))
+    curve <- .fitCurve(model)
+    points <- .fitData(model)
+    
+    df_C <- tibble(xC = curve$x, yC = curve$y)
+    df_P <- tibble(x = points$x, y = points$y)
     
     int <- vapply(getSinglePeaks(object), function(x) {
       targetmass <- mz

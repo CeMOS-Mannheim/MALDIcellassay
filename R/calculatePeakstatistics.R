@@ -44,7 +44,7 @@ calculatePeakStatistics <- function(curveFits, singlePeaks, spec) {
       suppressMessages(
       suppressWarnings(
         as_tibble(
-          nplr::getGoodness(model)
+          .fitGoodness(model)
         )
       )
     ) %>%

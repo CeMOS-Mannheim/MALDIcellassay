@@ -447,7 +447,6 @@ getSpots <- function(object, singleSpec = TRUE) {
 #' @return
 #' tibble of fitting parameters for each fitted m/z-value
 #' @export
-#' @importFrom nplr getPar
 #' @examples
 #' # see example for `fitCurve()` to see how this data was generated
 #' data(Blank2022res)
@@ -459,15 +458,15 @@ getFittingParameters <- function(object) {
   
   res_list <- lapply(seq_along(fits),
                      function(i) {
-                       par <- getPar(fits[[i]]$model)
+                       par <- .fitParameters(fits[[i]]$model)
                        
                        return(tibble(mz = names(fits)[i],
-                                     npar = par$npar[[1]],
-                                     bottom = par$params[["bottom"]],
-                                     top = par$params[["top"]],
-                                     xmid = par$params[["xmid"]],
-                                     scal = par$params[["scal"]],
-                                     s = par$params[["s"]]))
+                                     npar = par$npar,
+                                     bottom = par$bottom,
+                                     top = par$top,
+                                     xmid = par$xmid,
+                                     scal = par$scal,
+                                     s = par$s))
                      })
   
   df <- bind_rows(res_list, .id = "mzIdx") %>%
@@ -490,4 +489,25 @@ getFittingParameters <- function(object) {
 #' getBinTol(Blank2022res)
 getBinTol <- function(object) {
   return(object@settings$binTol)
+}
+
+#' Get the engine the dose-response curves were fitted with
+#'
+#' @param object Object of class MALDIassay
+#'
+#' @return
+#' Character, `nplr` or `drc`. Assays created before the engine was recorded
+#' were fitted with `nplr`.
+#' @export
+#' @examples
+#' # see example for `fitCurve()` to see how this data was generated
+#' data(Blank2022res)
+#' getFitEngine(Blank2022res)
+getFitEngine <- function(object) {
+  stopIfNotIsMALDIassay(object)
+  engine <- object@settings$fitEngine
+  if (is.null(engine) || length(engine) == 0L || is.na(engine)) {
+    return("nplr")
+  }
+  return(as.character(engine[[1L]]))
 }

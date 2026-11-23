@@ -16,6 +16,13 @@
 #' @param normMeth            Character, normalization method. Can either be "TIC", "median" or "mz". If "mz" then the normMz is used. If none no normalization is done.
 #' @param SinglePointRecal    Logical, perform single point recalibration to normMz
 #' @param verbose             Logical, print logs to console.
+#' @param fitEngine           Character, the engine used for the dose-response
+#'                            curves. `nplr` (default) or `drc`. Both fit the same
+#'                            family of curves; they differ in the optimiser and
+#'                            in the diagnostics they offer. See
+#'                            \code{getCurveFits()} for the model of a single
+#'                            m/z value and \code{getFitEngine()} for the engine
+#'                            an assay was fitted with.
 #'
 #' @return
 #' Object of class `MALDIassay`.
@@ -55,13 +62,15 @@ fitCurve <- function(spec,
                      allowNoMatches = TRUE,
                      normMeth = c("mz", "TIC", "median", "none"),
                      SinglePointRecal = TRUE,
-                     verbose = TRUE) {
+                     verbose = TRUE,
+                     fitEngine = c("nplr", "drc")) {
 
   ##### match & evaluate arguments ####
   normMeth <- match.arg(normMeth)
   unit <- match.arg(unit)
   averageMethod <- match.arg(averageMethod)
   varFilterMethod <- match.arg(varFilterMethod)
+  fitEngine <- .requireFitEngine(fitEngine)
 
   unitFactor <- switch (unit,
                         "M" = 1,
@@ -150,7 +159,8 @@ fitCurve <- function(spec,
                                 idx = filterVariance(apply(avg$intmat, 2, var),
                                                      method = varFilterMethod,
                                                      verbose = verbose),
-                                verbose = verbose)
+                                verbose = verbose,
+                                fitEngine = fitEngine)
 
   # peak statistics
   stat_df <- calculatePeakStatistics(curveFits = res_list,
@@ -180,7 +190,8 @@ fitCurve <- function(spec,
                      SNR = SNR,
                      normMeth = normMeth,
                      binTol = binTol,
-                     SinglePointRecal = SinglePointRecal
+                     SinglePointRecal = SinglePointRecal,
+                     fitEngine = fitEngine
                    )
   )
 

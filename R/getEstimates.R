@@ -13,35 +13,25 @@
 
 #' Get value of curve for a give target effect size (e.g. 50%)
 #'
-#' @param model   `nplr::nplr` object
+#' @param model   model object of a fit, see \code{calculateCurveFit()}
 #' @param target  Numeric, typically 0.5 for the EC50 or IC50
 #'
 #' @return
-#' Numeric, value on the fit curve.
-#' Used to provide the correct target for `nplr::getEstimates()`
-#' @importFrom nplr getYcurve
+#' Numeric, value on the fit curve, that is the response at the given effect
+#' size. Used to provide the correct target for the inverse of the curve.
 #' @noRd
 .getFitValue <- function(model, target) {
-  x <- getYcurve(model)
-  prop <- .absToProp(x)
-  idx <- which.min(abs(prop - target))
-
-  return(x[idx])
+  .fitTargetValue(model, target)
 }
 
 #' Get concentration leading to effect size
 #'
-#' @param model   `nplr::nplr` object
+#' @param model   model object of a fit, see \code{calculateCurveFit()}
 #' @param target  Numeric, typically 0.5 for the EC50 or IC50
 #'
 #' @return
 #' Numeric, pICtarget/pECtraget value
-#' @importFrom nplr getEstimates
 #' @noRd
 .getEstimates <- function(model, target) {
-  -suppressMessages(
-    suppressWarnings(
-      getEstimates(model,
-                   targets = .getFitValue(model, target)))[, 3]
-  )
+  .fitEstimate(model, target)
 }
