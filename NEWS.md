@@ -1,8 +1,15 @@
 # MALDIcellassay (development version)
-* `fitCurve()` gains the argument `fitEngine`: `"nplr"` (default, unchanged
-  results) or `"drc"`. Both fit the same family of curves; `drc` is fitted with
-  the start values of the `nplr` fit and provides a covariance, so it is the
-  engine that can report confidence intervals.
+* **the effect concentration (`pEC50`) is now the middle between the two
+  asymptotes of the fitted curve** - the EC50 of the model - and no longer 50 %
+  of the range of the curve inside the measured concentrations. For a curve that
+  reaches both asymptotes within the measured range the value does not change;
+  for a weak feature the old value was the middle of the measured range, so it
+  did not depend on the fit at all. `CRS`, `log2FC`, `R2` and the peaks the
+  publication reports are unaffected (checked on the four reference datasets).
+* `fitCurve()` gains the argument `fitEngine`: `"nplr"` (default) or `"drc"`.
+  Both fit the same family of curves and express the same EC50; `drc` provides a
+  covariance, so it is the engine that can report confidence intervals. It uses
+  the start values `drc` computes itself and does not depend on `nplr`.
 * new `getFitEngine()` returns the engine an assay was fitted with, and the
   engine is recorded in the settings of a `MALDIassay`.
 * new `getConfidenceIntervals()` returns the confidence interval of the fitted
@@ -11,6 +18,8 @@
 * the accessors of the fits (`pEC50`, `R2`, fitted curve, inverse of the curve)
   work for both engines, so the rest of the package is independent of the
   engine.
+* a feature without a curve is described by a flat line instead of a two
+  parameter fit to noise.
 * `plotPeak()` gains `centroided` and `showPeaks` arguments: centroided data are
   drawn as sticks instead of profile curves, and the peaks that are used for
   curve fitting are marked with open circles (default `TRUE`)

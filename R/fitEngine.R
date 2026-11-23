@@ -16,10 +16,15 @@
 #
 #   b = -scal,  c = bottom,  d = top,  e = EC50 = 10^xmid,  f = s
 #
-# `drc` works on the concentrations themselves while `nplr` works on their
-# log10. To keep the optimiser out of the 1e-6 range the concentrations are
-# multiplied by a constant before fitting with drc; it is stored as the
-# attribute `doseScale` and undone again by the accessors below.
+# Neither engine needs the other: `drc` works on the concentrations themselves
+# and brings its own method for the start values (the `ssfct` of the curve
+# family, used by `drm()` when no start is given), `nplr` works on their log10.
+# `drc` rescales the dose internally, so the concentrations are passed as they
+# are.
+#
+# The reported EC50 is the concentration at the middle between the two
+# asymptotes, which is what both engines express with their parameters and what
+# `drc::ED(50, type = "relative")` computes; see `.fitEstimate()`.
 
 .fitEngines <- c("nplr", "drc")
 
@@ -72,29 +77,6 @@
   return("nplr")
 }
 
-# quantisation of the concentrations for the drc optimiser ---------------------
-
-#' Factor that brings the concentrations into a range the optimiser likes
-#'
-#' @param concLog Numeric vector, log10 concentrations.
-#'
-#' @return
-#' Numeric, the factor.
-#' @noRd
-.doseScale <- function(concLog) {
-  finite <- concLog[is.finite(concLog)]
-  if (length(finite) == 0L) {
-    return(1)
-  }
-  # a power of ten near the middle of the range, so the scaled doses are O(1)
-  centre <- stats::median(finite)
-  scale <- 10^(-round(centre))
-  if (!is.finite(scale) || scale <= 0) {
-    return(1)
-  }
-  return(scale)
-}
-
 # the fits themselves ----------------------------------------------------------
 
 #' Fit one curve with nplr
@@ -115,27 +97,26 @@
 
 #' Fit one curve with drc
 #'
+#' @details
+#' The concentrations are passed as they are: `drm()` rescales the dose itself
+#' and reports the coefficients in the original units. The start values are
+#' `drc`'s own - the `ssfct` of the curve family, which `drm()` uses when no
+#' `start` is given - so the fit does not depend on another engine.
+#'
 #' @param concLog Numeric vector, log10 concentrations.
 #' @param resp    Numeric vector, responses.
-#' @param npars     Numeric, 4 for `LL.4` or 5 for `LL.5`.
-#' @param startFrom An `nplr` model to take the start values from, see
-#'                  `.drcStart()`.
-#' @param start     Named numeric, start values in the drc parameterisation.
-#' @param weights   Numeric vector of weights or NULL.
-#' @param ...       Passed to `drc::drm()`.
+#' @param npars   Numeric, 4 for `LL.4` or 5 for `LL.5`.
+#' @param start   Named numeric, start values in the drc parameterisation. Left
+#'                to `drm()` by default.
+#' @param weights Numeric vector of weights or NULL.
+#' @param ...     Passed to `drc::drm()`.
 #'
 #' @return
-#' A `drc` object. The factor applied to the concentrations is kept as the
-#' attribute `doseScale`, the engine as `fitEngine`, and the number of
-#' parameters as `npar`.
+#' A `drc` object. The engine is kept as the attribute `fitEngine`, the number
+#' of parameters as `npar`.
 #' @noRd
-.fitDrc <- function(concLog, resp, npars = 4, startFrom = NULL, start = NULL,
-                    weights = NULL, ...) {
-  scale <- .doseScale(concLog)
-  if (is.null(start) && !is.null(startFrom)) {
-    start <- .drcStart(startFrom, scale = scale)
-  }
-  data <- data.frame(x = 10^concLog * scale, y = resp)
+.fitDrc <- function(concLog, resp, npars = 4, start = NULL, weights = NULL, ...) {
+  data <- data.frame(x = 10^concLog, y = resp)
   fct <- if (npars >= 5) drc::LL.5() else drc::LL.4()
   # noMessage: drm() reports a failed optimisation as a message, which would end
   # up on the console of the app for every feature that has no curve
@@ -164,26 +145,30 @@
 
   attr(fit, "fitEngine") <- "drc"
   attr(fit, "npar") <- as.numeric(npars)
-  attr(fit, "doseScale") <- scale
   attr(fit, "weights") <- if (is.null(weights)) NULL else weights
   return(fit)
 }
 
-#' Start values for drc, taken from an nplr fit
+#' The start values drc proposes
 #'
-#' @param model An `nplr` model.
-#' @param scale Numeric, the factor the concentrations were multiplied with.
+#' @details
+#' `drm()` uses the `ssfct` of the curve family when no start values are given;
+#' this is the same computation, made visible for a look at what drc does with
+#' the data.
+#'
+#' @param concLog Numeric vector, log10 concentrations.
+#' @param resp    Numeric vector, responses.
+#' @param npars   Numeric, 4 for `LL.4` or 5 for `LL.5`.
 #'
 #' @return
-#' Named numeric vector for `drc::drm()`.
+#' Named numeric vector of start values.
 #' @noRd
-.drcStart <- function(model, scale = 1) {
-  par <- .fitParameters(model)
-  start <- c(b = -par$scal, c = par$bottom, d = par$top, e = 10^par$xmid * scale)
-  if (par$npar >= 5) {
-    start <- c(start, f = if (is.na(par$s)) 1 else par$s)
-  }
-  return(start)
+.drcInitial <- function(concLog, resp, npars = 4) {
+  fct <- if (npars >= 5) drc::LL.5() else drc::LL.4()
+  tryCatch(
+    drc::getInitial(resp ~ x, data = data.frame(x = 10^concLog, y = resp), fct = fct),
+    error = function(cond) NULL
+  )
 }
 
 #' Has the fit converged?
@@ -211,6 +196,9 @@
 #' log10 of the EC50 and `scal` the slope in log10 units, as in `nplr`.
 #' @noRd
 .fitParameters <- function(model) {
+  if (inherits(model, "maldiNoFit")) {
+    return(model[c("npar", "bottom", "top", "xmid", "scal", "s")])
+  }
   if (inherits(model, "nplr")) {
     par <- nplr::getPar(model)
     return(list(
@@ -228,7 +216,7 @@
     npar = if (is.null(attr(model, "npar"))) 4 else as.numeric(attr(model, "npar")),
     bottom = cf$c,
     top = cf$d,
-    xmid = log10(cf$e / .doseScaleOf(model)),
+    xmid = log10(cf$e),
     scal = -cf$b,
     s = if (is.na(cf$f)) 1 else cf$f
   )
@@ -242,8 +230,7 @@
 #' features, and it warns about parameters it cannot estimate.
 #'
 #' @param model A `drc` model.
-#' @param x     Numeric vector, concentrations on the scale the model was fitted
-#'              on (that is, multiplied with the dose scale).
+#' @param x     Numeric vector, concentrations in the units of the data.
 #'
 #' @return
 #' Numeric vector, the responses of the curve.
@@ -278,19 +265,41 @@
   list(b = pick("b"), c = pick("c"), d = pick("d"), e = pick("e"), f = pick("f"))
 }
 
-#' Dose scale of a drc fit
+#' A flat line for a feature without a usable signal
 #'
-#' @param model A `drc` model.
+#' @details
+#' Not every feature contains a dose-response. When no curve can be fitted, the
+#' data is described by a horizontal line instead - no asymptotes, no slope, a
+#' goodness of fit of zero. The model carries no engine, so a result fitted with
+#' `drc` stays independent of `nplr`.
+#'
+#' The concentration is reported as the middle of the measured range, which is
+#' where a curve would have to run to look the same on both sides of it.
+#'
+#' @param concLog   Numeric vector, log10 concentrations.
+#' @param resp      Numeric vector, responses.
+#' @param fitEngine Character, the engine of the run this line belongs to.
 #'
 #' @return
-#' Numeric, the factor the concentrations were multiplied with before fitting.
+#' An object of class `maldiNoFit`.
 #' @noRd
-.doseScaleOf <- function(model) {
-  scale <- attr(model, "doseScale", exact = TRUE)
-  if (is.null(scale) || !is.finite(scale) || scale <= 0) {
-    return(1)
-  }
-  return(scale)
+.fitNoFit <- function(concLog, resp, fitEngine = "drc") {
+  level <- mean(resp, na.rm = TRUE)
+  structure(
+    list(
+      npar = 0,
+      bottom = level,
+      top = level,
+      xmid = stats::median(concLog, na.rm = TRUE),
+      scal = 0,
+      s = 1,
+      x = concLog,
+      y = resp,
+      yFit = rep(level, length(resp))
+    ),
+    class = "maldiNoFit",
+    fitEngine = fitEngine
+  )
 }
 
 #' Goodness of fit of a model
@@ -302,6 +311,9 @@
 #' denominator, the definition `nplr` uses).
 #' @noRd
 .fitGoodness <- function(model) {
+  if (inherits(model, "maldiNoFit")) {
+    return(list(gof = 0, wgof = 0))
+  }
   if (inherits(model, "nplr")) {
     goodness <- nplr::getGoodness(model)
     return(list(gof = unname(goodness$gof), wgof = unname(goodness$wgof)))
@@ -331,11 +343,14 @@
 #' List with `x` (log10 concentrations) and `y` (responses).
 #' @noRd
 .fitData <- function(model) {
+  if (inherits(model, "maldiNoFit")) {
+    return(list(x = model$x, y = model$y))
+  }
   if (inherits(model, "nplr")) {
     return(list(x = nplr::getX(model), y = nplr::getY(model)))
   }
   data <- model$data
-  list(x = log10(data$x / .doseScaleOf(model)), y = data$y)
+  list(x = log10(data$x), y = data$y)
 }
 
 #' Fitted responses at the observed concentrations
@@ -346,6 +361,9 @@
 #' Numeric vector.
 #' @noRd
 .fitFittedValues <- function(model) {
+  if (inherits(model, "maldiNoFit")) {
+    return(model$yFit)
+  }
   if (inherits(model, "nplr")) {
     return(nplr::getFitValues(model))
   }
@@ -362,89 +380,89 @@
 #' List with `x` (log10 concentrations) and `y` (responses on the curve).
 #' @noRd
 .fitCurve <- function(model) {
+  if (inherits(model, "maldiNoFit")) {
+    grid <- seq(min(model$x), max(model$x), length.out = 100)
+    return(list(x = grid, y = rep(model$bottom, length(grid))))
+  }
   if (inherits(model, "nplr")) {
     return(list(x = nplr::getXcurve(model), y = nplr::getYcurve(model)))
   }
 
   data <- .fitData(model)
-  scale <- .doseScaleOf(model)
   grid <- 10^seq(min(data$x), max(data$x), length.out = 100)
-  list(x = log10(grid), y = .drcCurve(model, grid * scale))
-}
-
-#' Response at a target level of the fitted curve
-#'
-#' @param model  A model.
-#' @param target Numeric between 0 and 1, the level as a proportion of the range
-#'               of the fitted curve.
-#'
-#' @return
-#' Numeric, the response.
-#' @noRd
-.fitTargetValue <- function(model, target = 0.5) {
-  y <- .fitCurve(model)$y
-  prop <- .absToProp(y)
-  y[which.min(abs(prop - target))][[1L]]
-}
-
-#' Concentration with a given response on the fitted curve
-#'
-#' @param model A model.
-#' @param y     Numeric, response on the fitted curve.
-#'
-#' @return
-#' Numeric, log10 of the concentration. `NA` when the curve does not reach the
-#' response.
-#' @noRd
-.fitInverse <- function(model, y) {
-  if (inherits(model, "nplr")) {
-    est <- tryCatch(
-      suppressWarnings(suppressMessages(nplr::getEstimates(model, targets = y))),
-      error = function(e) NULL
-    )
-    if (is.null(est) || nrow(est) < 1L) {
-      return(NA_real_)
-    }
-    return(unname(est[1L, 3L]))
-  }
-
-  scale <- .doseScaleOf(model)
-  ed <- tryCatch(
-    suppressMessages(suppressWarnings(
-      drc::ED(model, y, type = "absolute", interval = "none", display = FALSE)
-    )),
-    error = function(e) NULL
-  )
-  if (!is.null(ed) && nrow(ed) >= 1L && is.finite(ed[1L, "Estimate"])) {
-    return(log10(unname(ed[1L, "Estimate"]) / scale))
-  }
-
-  # fallback: search the curve where drc has no closed form for the level
-  grid <- .fitCurve(model)
-  rng <- range(grid$y, na.rm = TRUE)
-  if (!is.finite(y) || y < min(rng) || y > max(rng)) {
-    return(NA_real_)
-  }
-  root <- tryCatch(
-    stats::uniroot(function(v) .drcCurve(model, 10^v * scale) - y,
-                   interval = range(grid$x), extendInt = "yes")$root,
-    error = function(e) NA_real_
-  )
-  return(root)
+  list(x = log10(grid), y = .drcCurve(model, grid))
 }
 
 #' Concentration with a given effect size
+#'
+#' @details
+#' The effect size refers to the two asymptotes of the curve: `target = 0.5` is
+#' the concentration at the middle between them, the EC50. Both engines express
+#' that point in their parameters, and for a four parameter curve it is the
+#' inflection point - `xmid` for `nplr` and `e` for `drc`. For a five parameter
+#' curve the inflection point is not the middle between the asymptotes, so the
+#' concentration is solved from the parameters (`nplr`) or asked of `drc::ED()`
+#' with `type = "relative"`, which is the same definition.
 #'
 #' @param model  A model.
 #' @param target Numeric, typically 0.5 for the EC50.
 #'
 #' @return
-#' Numeric, pEC50 (that is `-log10(EC50)`) for that effect size. The effect size
-#' refers to the range of the fitted curve, as in `.getFitValue()`.
+#' Numeric, pEC50 (that is `-log10(EC50)`), `NA` when the concentration cannot be
+#' determined.
 #' @noRd
 .fitEstimate <- function(model, target = 0.5) {
-  y <- .fitTargetValue(model, target)
-  -1 * .fitInverse(model, y)
+  if (inherits(model, "maldiNoFit")) {
+    return(-1 * model$xmid)
+  }
+  if (inherits(model, "nplr")) {
+    return(-1 * .nplrEffectConcentration(.fitParameters(model), target = target))
+  }
+
+  ed <- tryCatch(
+    suppressMessages(suppressWarnings(
+      drc::ED(model, 100 * target, type = "relative", interval = "none",
+              display = FALSE)
+    )),
+    error = function(cond) NULL
+  )
+  if (is.null(ed) || nrow(ed) < 1L) {
+    return(NA_real_)
+  }
+  concentration <- unname(ed[1L, "Estimate"])
+  if (!is.finite(concentration) || concentration <= 0) {
+    return(NA_real_)
+  }
+  return(-log10(concentration))
+}
+
+#' The concentration at a given level between the asymptotes of an nplr fit
+#'
+#' @details
+#' Inverts `y = bottom + (top - bottom) / (1 + 10^(scal * (xmid - x)))^s` for
+#' `x` at `y = bottom + target * (top - bottom)`. For `s = 1` (four parameters)
+#' that is exactly `xmid`.
+#'
+#' @param par    List of parameters as returned by `.fitParameters()`.
+#' @param target Numeric between 0 and 1.
+#'
+#' @return
+#' Numeric, log10 of the concentration.
+#' @noRd
+.nplrEffectConcentration <- function(par, target = 0.5) {
+  if (!is.finite(par$scal) || abs(par$scal) < 1e-8) {
+    return(NA_real_)
+  }
+  s <- if (is.na(par$s)) 1 else par$s
+  if (!is.finite(s) || s <= 0) {
+    return(NA_real_)
+  }
+  # x = xmid - log10((1 / target)^(1 / s) - 1) / scal
+  step <- (1 / target)^(1 / s) - 1
+  if (!is.finite(step) || step <= 0) {
+    return(NA_real_)
+  }
+  par$xmid - log10(step) / par$scal
 }
 
 #' Confidence interval of a positive estimate on the log scale

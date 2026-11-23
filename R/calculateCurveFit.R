@@ -152,52 +152,32 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "nplr", .
 #' Fit one curve with drc, with the fallbacks of the package
 #'
 #' @details
-#' The start values come from an `nplr` fit of the same data: the two engines
-#' describe the same curve, and `drc` only finds that curve reliably when it
-#' starts close to it. The rest follows the fallbacks of the nplr path - five
-#' parameters first, then a flat line.
+#' Four parameters first, then five, then a flat line. The start values are the
+#' ones `drc` computes itself, so this path has no dependency on `nplr`.
 #'
 #' @inheritParams .fitCurveNplr
 #'
 #' @return
-#' A `drc` object.
+#' A `drc` object, or an object of class `maldiNoFit` when no curve can be
+#' fitted.
 #' @noRd
 .fitCurveDrc <- function(concLog, resp, mz = NA, verbose = TRUE, ...) {
-  # the start values, and the first guess at the shape of the curve
-  seed <- tryCatch(.fitNplr(concLog, resp, npars = 4), error = function(cond) NULL)
+  fit <- tryCatch(.fitDrc(concLog, resp, npars = 4, ...), error = function(cond) NULL)
+  if (!is.null(fit) && !.fitConverged(fit)) {
+    fit <- NULL
+  }
 
-  fit <- NULL
-  if (!is.null(seed)) {
-    fit <- tryCatch(
-      .fitDrc(concLog, resp, npars = 4, startFrom = seed, ...),
-      error = function(cond) NULL
-    )
+  if (is.null(fit)) {
+    warning("m/z ", mz, " failed. Re-trying with 5 parameters.\n")
+    fit <- tryCatch(.fitDrc(concLog, resp, npars = 5, ...), error = function(cond) NULL)
     if (!is.null(fit) && !.fitConverged(fit)) {
       fit <- NULL
     }
   }
 
   if (is.null(fit)) {
-    warning("m/z ", mz,
-            " failed. Re-trying with 5 parameters and additional noise (mean=0, sd=1e-4).\n")
-    noisy <- resp + rnorm(length(resp), mean = 0, sd = 1e-4)
-    seed5 <- tryCatch(.fitNplr(concLog, noisy, npars = "all"), error = function(cond) NULL)
-    if (!is.null(seed5)) {
-      fit <- tryCatch(
-        .fitDrc(concLog, noisy, npars = 5, startFrom = seed5, ...),
-        error = function(cond) NULL
-      )
-      if (!is.null(fit) && !.fitConverged(fit)) {
-        fit <- NULL
-      }
-    }
-  }
-
-  if (is.null(fit)) {
-    # no curve to describe: the same placeholder the nplr path uses, so that
-    # the statistics treat the feature identically
     warning("m/z ", mz, " failed again. Forcing flat line.\n")
-    return(.fitFlat(concLog, resp))
+    return(.fitNoFit(concLog, resp))
   }
 
   return(fit)

@@ -65,14 +65,13 @@ getConfidenceIntervals <- function(object, level = 0.95) {
                       pEC50_high = NA_real_, level = level)
 
     if (!inherits(model, "drc")) {
-      # a feature without a curve keeps the flat placeholder of the nplr path
+      # nplr reports no covariance of its fit, and a flat line has no EC50
       return(row)
     }
 
-    target <- .fitTargetValue(model, 0.5)
     ed <- tryCatch(
       suppressMessages(suppressWarnings(
-        drc::ED(model, target, type = "absolute", interval = "none", display = FALSE)
+        drc::ED(model, 50, type = "relative", interval = "none", display = FALSE)
       )),
       error = function(e) NULL
     )
@@ -80,7 +79,6 @@ getConfidenceIntervals <- function(object, level = 0.95) {
       return(row)
     }
 
-    scale <- .doseScaleOf(model)
     estimate <- unname(ed[1L, "Estimate"])
     stderr <- unname(ed[1L, "Std. Error"])
     if (!is.finite(estimate) || estimate <= 0) {
@@ -88,9 +86,9 @@ getConfidenceIntervals <- function(object, level = 0.95) {
     }
 
     bounds <- .logSymmetricInterval(estimate, stderr, level)
-    row$pEC50 <- -log10(estimate / scale)
-    row$pEC50_low <- -log10(bounds$upper / scale)
-    row$pEC50_high <- -log10(bounds$lower / scale)
+    row$pEC50 <- -log10(estimate)
+    row$pEC50_low <- -log10(bounds$upper)
+    row$pEC50_high <- -log10(bounds$lower)
     return(row)
   })
 
