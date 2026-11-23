@@ -18,6 +18,9 @@
 * the accessors of the fits (`pEC50`, `R2`, fitted curve, inverse of the curve)
   work for both engines, so the rest of the package is independent of the
   engine.
+* new `getCurveData()`, `getFittedCurve()` and `getFitGoodness()` give the
+  observed points, the fitted curve and the goodness of fit of an assay for
+  both engines, so plotting a fit no longer needs nplr.
 * a feature without a curve is described by a flat line instead of a two
   parameter fit to noise.
 * `plotPeak()` gains `centroided` and `showPeaks` arguments: centroided data are
