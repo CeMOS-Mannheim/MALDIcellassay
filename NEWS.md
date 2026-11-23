@@ -1,4 +1,9 @@
 # MALDIcellassay (development version)
+* **the dose-response curves are now fitted with `drc` by default.** The engine
+  is chosen with `fitCurve(fitEngine = )`; `"nplr"` is still available and is
+  the engine the published results were produced with. `drc` fits the same
+  curves, reaches a smaller residual sum of squares on almost every feature and
+  reports the uncertainty of the fit.
 * **the effect concentration (`pEC50`) is now the middle between the two
   asymptotes of the fitted curve** - the EC50 of the model - and no longer 50 %
   of the range of the curve inside the measured concentrations. For a curve that

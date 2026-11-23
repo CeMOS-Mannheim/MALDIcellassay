@@ -17,7 +17,7 @@
 #' @param SinglePointRecal    Logical, perform single point recalibration to normMz
 #' @param verbose             Logical, print logs to console.
 #' @param fitEngine           Character, the engine used for the dose-response
-#'                            curves. `nplr` (default) or `drc`. Both fit the same
+#'                            curves. `drc` (default) or `nplr`. Both fit the same
 #'                            family of curves; they differ in the optimiser and
 #'                            in the diagnostics they offer. See
 #'                            \code{getCurveFits()} for the model of a single
@@ -63,7 +63,7 @@ fitCurve <- function(spec,
                      normMeth = c("mz", "TIC", "median", "none"),
                      SinglePointRecal = TRUE,
                      verbose = TRUE,
-                     fitEngine = c("nplr", "drc")) {
+                     fitEngine = c("drc", "nplr")) {
 
   ##### match & evaluate arguments ####
   normMeth <- match.arg(normMeth)

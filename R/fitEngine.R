@@ -1,9 +1,10 @@
 # The fit engine --------------------------------------------------------------
 #
-# Dose-response curves are fitted with one of two engines. `nplr` is the default
-# and the engine the package has always used; `drc` is an alternative. Both
-# describe the same family of curves, so the rest of the package talks to the
-# model through the accessors in this file instead of calling `nplr` directly.
+# Dose-response curves are fitted with one of two engines. `drc` is the default;
+# `nplr` is the engine the package used before, and the one the published
+# results of the package were produced with. Both describe the same family of
+# curves, so the rest of the package talks to the model through the accessors in
+# this file instead of calling `nplr` directly.
 #
 # The two parameterisations, with x as the concentration, u = log10(x / EC50)
 # and the asymptotes bottom < top:
@@ -26,7 +27,7 @@
 # asymptotes, which is what both engines express with their parameters and what
 # `drc::ED(50, type = "relative")` computes; see `.fitEstimate()`.
 
-.fitEngines <- c("nplr", "drc")
+.fitEngines <- c("drc", "nplr")
 
 #' Normalise the name of a fit engine
 #'

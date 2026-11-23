@@ -5,8 +5,8 @@
 #'                  with rownames as the respective concentrations of the spectra.
 #' @param idx       Numeric vector of the mz indices to perform the fit.
 #' @param verbose   Logical, print logs to console.
-#' @param fitEngine Character, the engine used for the fits. Either `nplr`
-#'                  (default) or `drc`. See \code{\link{fitCurve}}.
+#' @param fitEngine Character, the engine used for the fits. Either `drc`
+#'                  (default) or `nplr`. See \code{\link{fitCurve}}.
 #' @param ...       Additional arguments passed to the fit engine.
 #'
 #' @details
@@ -28,7 +28,7 @@
 #' 
 #' # for faster runtime we let it run on 5 peaks only
 #' fits <- calculateCurveFit(Blank2022intmat, idx = 1:5)
-calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "nplr", ...) {
+calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc", ...) {
   if (length(rownames(intmat)) == 0) {
     stop("intmat must have concentrations as rownames!\n")
   }

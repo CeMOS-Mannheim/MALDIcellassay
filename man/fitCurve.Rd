@@ -20,7 +20,7 @@ fitCurve(
   normMeth = c("mz", "TIC", "median", "none"),
   SinglePointRecal = TRUE,
   verbose = TRUE,
-  fitEngine = c("nplr", "drc")
+  fitEngine = c("drc", "nplr")
 )
 }
 \arguments{
@@ -56,7 +56,7 @@ Set to "M" if you dont want changes in your concentrations.}
 \item{verbose}{Logical, print logs to console.}
 
 \item{fitEngine}{Character, the engine used for the dose-response
-curves. \code{nplr} (default) or \code{drc}. Both fit the same
+curves. \code{drc} (default) or \code{nplr}. Both fit the same
 family of curves; they differ in the optimiser and
 in the diagnostics they offer. See
 \code{getCurveFits()} for the model of a single

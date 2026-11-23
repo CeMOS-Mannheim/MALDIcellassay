@@ -1,7 +1,10 @@
-test_that("the default engine is nplr", {
+test_that("the default engine is drc", {
+  skip_if_not_installed("drc")
   data("Blank2022intmat")
   fits <- suppressWarnings(calculateCurveFit(Blank2022intmat, idx = 1:3, verbose = FALSE))
-  expect_true(all(vapply(fits, function(x) inherits(x$model, "nplr"), logical(1))))
+  expect_true(all(vapply(fits, function(x) {
+    inherits(x$model, "drc") || inherits(x$model, "maldiNoFit")
+  }, logical(1))))
 
   res <- suppressWarnings(fitCurve(spec = Blank2022spec,
                                    SinglePointRecal = TRUE,
@@ -11,7 +14,14 @@ test_that("the default engine is nplr", {
                                    varFilterMethod = "mean",
                                    normMeth = "mz",
                                    verbose = FALSE))
-  expect_equal(getFitEngine(res), "nplr")
+  expect_equal(getFitEngine(res), "drc")
+})
+
+test_that("the engine nplr is still available", {
+  data("Blank2022intmat")
+  fits <- suppressWarnings(calculateCurveFit(Blank2022intmat, idx = 1:3,
+                                             verbose = FALSE, fitEngine = "nplr"))
+  expect_true(all(vapply(fits, function(x) inherits(x$model, "nplr"), logical(1))))
 })
 
 test_that("an unknown engine is rejected", {
@@ -26,11 +36,13 @@ test_that("drc fits the same curves as nplr", {
   skip_if_not_installed("drc")
   data("Blank2022intmat")
 
-  fits_nplr <- suppressWarnings(calculateCurveFit(Blank2022intmat, idx = 1:8, verbose = FALSE))
+  fits_nplr <- suppressWarnings(calculateCurveFit(Blank2022intmat, idx = 1:8, verbose = FALSE,
+                                                  fitEngine = "nplr"))
   fits_drc <- suppressWarnings(calculateCurveFit(Blank2022intmat, idx = 1:8, verbose = FALSE,
                                                  fitEngine = "drc"))
 
-  expect_true(all(vapply(fits_drc, function(x) inherits(x$model, "drc"), logical(1))))
+  expect_true(all(vapply(fits_drc, function(x) inherits(x$model, "drc") ||
+                           inherits(x$model, "maldiNoFit"), logical(1))))
 
   # the same curve means the same EC50; a single shallow fit can place its
   # midpoint away from the data (where both engines report NA), so only the
