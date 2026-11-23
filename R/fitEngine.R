@@ -144,6 +144,11 @@
     stop("drm() could not fit this curve.\n", call. = FALSE)
   }
 
+  # the call of drm() carries the data and the environment it was evaluated in -
+  # several megabytes per fit. It is only used for printing, so it goes; the
+  # result is cached and sent between processes, where that size is the cost.
+  fit$call <- NULL
+
   attr(fit, "fitEngine") <- "drc"
   attr(fit, "npar") <- as.numeric(npars)
   attr(fit, "weights") <- if (is.null(weights)) NULL else weights
