@@ -24,6 +24,13 @@ concentration at the level of the fitted curve \code{pEC50} refers to (see
 \code{\link{getPeakStatistics}}), computed with the delta method on the
 covariance of the fit.
 
+The covariance of the fit describes the averaged concentrations, so its
+interval is as narrow as if every concentration had been measured once. The
+scatter of the single spectra is used to widen it to the precision of one
+measurement (see \code{.intervalScaleFactor()}); an interval is never narrowed by
+that. It describes the measurement precision inside this experiment, not the
+reproducibility across experiments.
+
 Only the engine \code{drc} reports a covariance of the fit, so for an assay fitted
 with \code{nplr} the function returns \code{NA} and says so instead of inventing an
 interval.

@@ -9,6 +9,13 @@
 #' \code{\link{getPeakStatistics}}), computed with the delta method on the
 #' covariance of the fit.
 #'
+#' The covariance of the fit describes the averaged concentrations, so its
+#' interval is as narrow as if every concentration had been measured once. The
+#' scatter of the single spectra is used to widen it to the precision of one
+#' measurement (see `.intervalScaleFactor()`); an interval is never narrowed by
+#' that. It describes the measurement precision inside this experiment, not the
+#' reproducibility across experiments.
+#'
 #' Only the engine `drc` reports a covariance of the fit, so for an assay fitted
 #' with `nplr` the function returns `NA` and says so instead of inventing an
 #' interval.
@@ -58,6 +65,11 @@ getConfidenceIntervals <- function(object, level = 0.95) {
     ))
   }
 
+  # the precision of one concentration comes from the single spectra, not from
+  # the scatter of the averaged values the fit saw
+  replicate <- .replicateVariance(object, seq_along(fits))
+  maxFactor <- if (all(is.na(replicate$df))) 10 else sqrt(max(replicate$df + 1))
+
   rows <- lapply(seq_along(fits), function(i) {
     model <- fits[[i]]$model
     row <- data.frame(mzIdx = i, mz = as.numeric(names(fits)[i]),
@@ -94,6 +106,7 @@ getConfidenceIntervals <- function(object, level = 0.95) {
       return(row)
     }
 
+    stderr <- stderr * .intervalScaleFactor(model, replicate$variance[i], maxFactor)
     bounds <- .logSymmetricInterval(estimate, stderr, level)
     row$pEC50 <- -log10(estimate)
     row$pEC50_low <- -log10(bounds$upper)

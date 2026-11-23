@@ -266,6 +266,122 @@
   list(b = pick("b"), c = pick("c"), d = pick("d"), e = pick("e"), f = pick("f"))
 }
 
+#' Residual variance of a fit
+#'
+#' @details
+#' The variance `drc` (and any least squares fit) assumes for its covariance is
+#' the residual variance of the points it was given. Those points are the
+#' averaged concentrations, whose scatter is smaller than the scatter of the
+#' single spectra by about the number of replicates - so the interval that comes
+#' out of the fit is too narrow by that factor.
+#'
+#' @param model A model.
+#'
+#' @return
+#' List with `variance` and `df` (the residual degrees of freedom), both `NA`
+#' when they cannot be determined.
+#' @noRd
+.fitResidualVariance <- function(model) {
+  y <- .fitData(model)$y
+  yHat <- .fitFittedValues(model)
+  df <- length(y) - .fitParameters(model)$npar
+  if (!is.finite(df) || df <= 0) {
+    return(list(variance = NA_real_, df = df))
+  }
+  list(variance = sum((y - yHat)^2, na.rm = TRUE) / df, df = df)
+}
+
+#' Peak statistics with the replicates of every concentration
+#'
+#' @details
+#' The peak statistics of an assay, one row per concentration and feature, with
+#' the log10 concentration the fits are expressed in and the number of spectra
+#' behind that concentration. Both are needed to weigh a concentration mean
+#' against the scatter of the spectra it came from.
+#'
+#' @param object Object of class `MALDIassay`.
+#'
+#' @return
+#' A tibble as `getPeakStatistics(object, summarise = FALSE)` with the columns
+#' `concLog` and `n`, `NULL` when the assay has no statistics.
+#' @noRd
+.replicateStats <- function(object) {
+  statistics <- suppressWarnings(getPeakStatistics(object, summarise = FALSE))
+  if (is.null(statistics) || nrow(statistics) == 0L) {
+    return(NULL)
+  }
+
+  # zero concentrations are moved to a finite value before fitting, so the
+  # statistics have to be matched in the same space
+  statistics$concLog <- transformConc2Log(as.numeric(as.character(statistics$sample)))
+  counts <- table(transformConc2Log(getConc(object)))
+  statistics$n <- as.numeric(counts[as.character(statistics$concLog)])
+  statistics
+}
+
+#' Variance of the single spectra at one feature
+#'
+#' @details
+#' The pooled variance within the concentrations, from the standard deviations
+#' the peak statistics keep for every concentration:
+#' `sum((n_j - 1) * sd_j^2) / sum(n_j - 1)`. That is the variance of one
+#' measurement, while the fit sees the mean of `n_j` of them.
+#'
+#' @param object Object of class `MALDIassay`.
+#' @param mzIdx  Numeric, indices of the features.
+#'
+#' @return
+#' List with `variance` and `df`, one entry per feature of `mzIdx`.
+#' @noRd
+.replicateVariance <- function(object, mzIdx) {
+  statistics <- .replicateStats(object)
+  if (is.null(statistics)) {
+    return(list(variance = rep(NA_real_, length(mzIdx)),
+                df = rep(NA_real_, length(mzIdx))))
+  }
+
+  variance <- vapply(mzIdx, function(i) {
+    part <- statistics[statistics$mzIdx == i, , drop = FALSE]
+    weights <- part$n - 1
+    keep <- is.finite(weights) & weights > 0 & is.finite(part$stdev)
+    if (!any(keep)) {
+      return(c(variance = NA_real_, df = 0))
+    }
+    c(variance = sum(weights[keep] * part$stdev[keep]^2) / sum(weights[keep]),
+      df = sum(weights[keep]))
+  }, numeric(2))
+
+  list(variance = variance["variance", ], df = variance["df", ])
+}
+
+#' How much wider the interval of a mean has to be
+#'
+#' @details
+#' The factor the covariance of the mean fit has to be scaled with so that it
+#' describes one measurement instead of the mean of `n_j` of them:
+#' `sqrt(variance of one measurement / residual variance of the fit)`. It is
+#' never below 1 - the fit knows about a lack of fit of its own, and an interval
+#' is not narrowed by this correction.
+#'
+#' @param model    A model.
+#' @param variance Numeric, the variance of one measurement, `NA` when unknown.
+#' @param maximum  Numeric, the largest factor allowed, the one the number of
+#'                 replicates can explain.
+#'
+#' @return
+#' Numeric, the factor, `1` when it cannot be determined.
+#' @noRd
+.intervalScaleFactor <- function(model, variance, maximum = 10) {
+  if (!is.finite(variance) || variance <= 0) {
+    return(1)
+  }
+  residual <- .fitResidualVariance(model)
+  if (!is.finite(residual$variance) || residual$variance <= 0) {
+    return(maximum)
+  }
+  min(maximum, max(1, sqrt(variance / residual$variance)))
+}
+
 #' A flat line for a feature without a usable signal
 #'
 #' @details

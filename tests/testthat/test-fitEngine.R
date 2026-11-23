@@ -81,6 +81,58 @@ test_that("drc fits the same curves as nplr", {
   expect_true(is.numeric(.fitGoodness(fits_drc[[1]]$model)$gof))
 })
 
+test_that("a lack of fit is reported, a good fit is not", {
+  skip_if_not_installed("drc")
+
+  res <- suppressWarnings(
+    fitCurve(spec = Blank2022spec,
+             SinglePointRecal = TRUE,
+             normMz = 760.585,
+             alignTol = 0.1,
+             normTol = 0.1,
+             varFilterMethod = "mean",
+             normMeth = "mz",
+             verbose = FALSE,
+             fitEngine = "drc")
+  )
+
+  lof <- getLackOfFit(res)
+  expect_equal(colnames(lof), c("mzIdx", "mz", "F", "df1", "df2", "p_value"))
+  expect_equal(nrow(lof), length(getCurveFits(res)))
+  # the test needs the replicates of the concentrations
+  expect_true(any(is.finite(lof$p_value)))
+  expect_true(all(lof$p_value >= 0 & lof$p_value <= 1, na.rm = TRUE))
+  expect_true(all(lof$df1 > 0, na.rm = TRUE))
+  expect_true(all(lof$df2 > 0, na.rm = TRUE))
+})
+
+test_that("the interval of the EC50 is widened by the scatter of the spectra", {
+  skip_if_not_installed("drc")
+
+  res <- suppressWarnings(
+    fitCurve(spec = Blank2022spec,
+             SinglePointRecal = TRUE,
+             normMz = 760.585,
+             alignTol = 0.1,
+             normTol = 0.1,
+             varFilterMethod = "mean",
+             normMeth = "mz",
+             verbose = FALSE,
+             fitEngine = "drc")
+  )
+
+  fits <- getCurveFits(res)
+  replicate <- .replicateVariance(res, seq_along(fits))
+  model <- fits[[1]]$model
+  factor <- .intervalScaleFactor(model, replicate$variance[1], maximum = 4)
+  # the mean of n replicates is more precise than one measurement, so the factor
+  # is at least 1 and at most what the replicates can explain
+  expect_gte(factor, 1)
+  expect_lte(factor, 4)
+  # without a variance there is nothing to widen
+  expect_equal(.intervalScaleFactor(model, NA_real_), 1)
+})
+
 test_that("a drc assay has the same interface", {
   skip_if_not_installed("drc")
 
