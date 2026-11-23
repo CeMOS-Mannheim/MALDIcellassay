@@ -4,12 +4,17 @@
 \alias{getConfidenceIntervals}
 \title{Confidence intervals of the dose-response curve fits}
 \usage{
-getConfidenceIntervals(object, level = 0.95)
+getConfidenceIntervals(object, level = 0.95, statistics = NULL)
 }
 \arguments{
 \item{object}{Object of class \code{MALDIassay}}
 
 \item{level}{Numeric, the confidence level, between 0 and 1.}
+
+\item{statistics}{Tibble, the result of
+\code{getPeakStatistics(object, summarise = FALSE)}, when the
+caller already has it - building it is the expensive part
+and it is needed for the scatter of the replicates.}
 }
 \value{
 A tibble with the columns \code{mzIdx}, \code{mz}, \code{pEC50}, \code{pEC50_low}, \code{pEC50_high}

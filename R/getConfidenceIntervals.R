@@ -2,6 +2,10 @@
 #'
 #' @param object Object of class `MALDIassay`
 #' @param level  Numeric, the confidence level, between 0 and 1.
+#' @param statistics Tibble, the result of
+#'                   `getPeakStatistics(object, summarise = FALSE)`, when the
+#'                   caller already has it - building it is the expensive part
+#'                   and it is needed for the scatter of the replicates.
 #'
 #' @details
 #' The intervals are the ones `drc` provides for the effect concentration: the
@@ -36,7 +40,7 @@
 #' # needs an assay fitted with fitCurve(fitEngine = "drc")
 #' getConfidenceIntervals(Blank2022res)
 #' }
-getConfidenceIntervals <- function(object, level = 0.95) {
+getConfidenceIntervals <- function(object, level = 0.95, statistics = NULL) {
   stopIfNotIsMALDIassay(object)
   if (!is.numeric(level) || length(level) != 1L || is.na(level) ||
       level <= 0 || level >= 1) {
@@ -67,7 +71,7 @@ getConfidenceIntervals <- function(object, level = 0.95) {
 
   # the precision of one concentration comes from the single spectra, not from
   # the scatter of the averaged values the fit saw
-  replicate <- .replicateVariance(object, seq_along(fits))
+  replicate <- .replicateVariance(object, seq_along(fits), statistics)
   maxFactor <- if (all(is.na(replicate$df))) 10 else sqrt(max(replicate$df + 1))
 
   rows <- lapply(seq_along(fits), function(i) {

@@ -1,6 +1,10 @@
 #' Lack-of-fit test of the fitted curves
 #'
 #' @param object Object of class `MALDIassay`
+#' @param statistics Tibble, the result of
+#'                   `getPeakStatistics(object, summarise = FALSE)`, when the
+#'                   caller already has it - building it is the expensive part
+#'                   and it is needed for the replicates.
 #'
 #' @details
 #' The test asks whether the dose-response model describes the data worse than
@@ -36,7 +40,7 @@
 #' @examples
 #' data(Blank2022res)
 #' head(getLackOfFit(Blank2022res))
-getLackOfFit <- function(object) {
+getLackOfFit <- function(object, statistics = NULL) {
   stopIfNotIsMALDIassay(object)
 
   fits <- getCurveFits(object)
@@ -45,7 +49,7 @@ getLackOfFit <- function(object) {
                   df1 = numeric(0), df2 = numeric(0), p_value = numeric(0)))
   }
 
-  statistics <- .replicateStats(object)
+  statistics <- .replicateStats(object, statistics)
 
   rows <- lapply(seq_along(fits), function(i) {
     model <- fits[[i]]$model

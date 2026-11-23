@@ -4,10 +4,15 @@
 \alias{getLackOfFit}
 \title{Lack-of-fit test of the fitted curves}
 \usage{
-getLackOfFit(object)
+getLackOfFit(object, statistics = NULL)
 }
 \arguments{
 \item{object}{Object of class \code{MALDIassay}}
+
+\item{statistics}{Tibble, the result of
+\code{getPeakStatistics(object, summarise = FALSE)}, when the
+caller already has it - building it is the expensive part
+and it is needed for the replicates.}
 }
 \value{
 A tibble with the columns \code{mzIdx}, \code{mz}, \code{F}, \code{df1}, \code{df2} and \code{p_value},

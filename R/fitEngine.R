@@ -299,14 +299,20 @@
 #' behind that concentration. Both are needed to weigh a concentration mean
 #' against the scatter of the spectra it came from.
 #'
-#' @param object Object of class `MALDIassay`.
+#' @param object     Object of class `MALDIassay`.
+#' @param statistics Tibble, the result of
+#'                   `getPeakStatistics(object, summarise = FALSE)`, when the
+#'                   caller already has it. Building it is the expensive part,
+#'                   so it is passed along instead of computed again.
 #'
 #' @return
 #' A tibble as `getPeakStatistics(object, summarise = FALSE)` with the columns
 #' `concLog` and `n`, `NULL` when the assay has no statistics.
 #' @noRd
-.replicateStats <- function(object) {
-  statistics <- suppressWarnings(getPeakStatistics(object, summarise = FALSE))
+.replicateStats <- function(object, statistics = NULL) {
+  if (is.null(statistics)) {
+    statistics <- suppressWarnings(getPeakStatistics(object, summarise = FALSE))
+  }
   if (is.null(statistics) || nrow(statistics) == 0L) {
     return(NULL)
   }
@@ -327,14 +333,16 @@
 #' `sum((n_j - 1) * sd_j^2) / sum(n_j - 1)`. That is the variance of one
 #' measurement, while the fit sees the mean of `n_j` of them.
 #'
-#' @param object Object of class `MALDIassay`.
-#' @param mzIdx  Numeric, indices of the features.
+#' @param object     Object of class `MALDIassay`.
+#' @param mzIdx      Numeric, indices of the features.
+#' @param statistics Tibble, the peak statistics, when the caller already has
+#'                   them.
 #'
 #' @return
 #' List with `variance` and `df`, one entry per feature of `mzIdx`.
 #' @noRd
-.replicateVariance <- function(object, mzIdx) {
-  statistics <- .replicateStats(object)
+.replicateVariance <- function(object, mzIdx, statistics = NULL) {
+  statistics <- .replicateStats(object, statistics)
   if (is.null(statistics)) {
     return(list(variance = rep(NA_real_, length(mzIdx)),
                 df = rep(NA_real_, length(mzIdx))))
