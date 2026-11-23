@@ -404,19 +404,23 @@
 #' concentration is solved from the parameters (`nplr`) or asked of `drc::ED()`
 #' with `type = "relative"`, which is the same definition.
 #'
+#' A concentration outside the measured range is **not** reported: a fit whose
+#' asymptotes sit far outside the data can place its middle anywhere, and a
+#' number from there would be an extrapolation without data behind it.
+#'
 #' @param model  A model.
 #' @param target Numeric, typically 0.5 for the EC50.
 #'
 #' @return
 #' Numeric, pEC50 (that is `-log10(EC50)`), `NA` when the concentration cannot be
-#' determined.
+#' determined or lies outside the measured range.
 #' @noRd
-.fitEstimate <- function(model, target = 0.5) {
+.fitEffectConcentration <- function(model, target = 0.5) {
   if (inherits(model, "maldiNoFit")) {
-    return(-1 * model$xmid)
+    return(model$xmid)
   }
   if (inherits(model, "nplr")) {
-    return(-1 * .nplrEffectConcentration(.fitParameters(model), target = target))
+    return(.nplrEffectConcentration(.fitParameters(model), target = target))
   }
 
   ed <- tryCatch(
@@ -433,7 +437,28 @@
   if (!is.finite(concentration) || concentration <= 0) {
     return(NA_real_)
   }
-  return(-log10(concentration))
+  return(log10(concentration))
+}
+
+#' pEC50 of a fit
+#'
+#' @inheritParams .fitEffectConcentration
+#'
+#' @return
+#' Numeric, `-log10(EC50)`, `NA` outside the measured concentrations.
+#' @noRd
+.fitEstimate <- function(model, target = 0.5) {
+  log10Conc <- .fitEffectConcentration(model, target = target)
+  if (!is.finite(log10Conc)) {
+    return(NA_real_)
+  }
+  observed <- .fitData(model)$x
+  if (length(observed) == 0L ||
+      log10Conc < min(observed, na.rm = TRUE) ||
+      log10Conc > max(observed, na.rm = TRUE)) {
+    return(NA_real_)
+  }
+  return(-log10Conc)
 }
 
 #' The concentration at a given level between the asymptotes of an nplr fit

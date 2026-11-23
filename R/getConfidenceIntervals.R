@@ -85,6 +85,15 @@ getConfidenceIntervals <- function(object, level = 0.95) {
       return(row)
     }
 
+    # same rule as pEC50: a concentration outside the measured range is an
+    # extrapolation, so there is no estimate and no interval to report
+    observed <- .fitData(model)$x
+    if (length(observed) == 0L ||
+        log10(estimate) < min(observed, na.rm = TRUE) ||
+        log10(estimate) > max(observed, na.rm = TRUE)) {
+      return(row)
+    }
+
     bounds <- .logSymmetricInterval(estimate, stderr, level)
     row$pEC50 <- -log10(estimate)
     row$pEC50_low <- -log10(bounds$upper)

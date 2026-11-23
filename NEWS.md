@@ -6,6 +6,12 @@
   for a weak feature the old value was the middle of the measured range, so it
   did not depend on the fit at all. `CRS`, `log2FC`, `R2` and the peaks the
   publication reports are unaffected (checked on the four reference datasets).
+* **`pEC50` is only reported when the EC50 lies inside the measured
+  concentration range.** Outside it the fit extrapolates without data behind it,
+  and the value is `NA` instead - the confidence interval follows the same rule.
+  On the reference datasets this removes 14 % of the features for `nplr` and
+  41-59 % for `drc`, which are the fits whose asymptotes sit far outside the
+  data.
 * `fitCurve()` gains the argument `fitEngine`: `"nplr"` (default) or `"drc"`.
   Both fit the same family of curves and express the same EC50; `drc` provides a
   covariance, so it is the engine that can report confidence intervals. It uses
