@@ -164,7 +164,11 @@ fitCurve <- function(spec,
     cat(timeNow(), "fitting curves... \n")
   }
   
-  fitIdx <- filterVariance(apply(avg$intmat, 2, var),
+  # the variance per feature is what decides which curves are fitted; it is kept,
+  # so the fit can be repeated later (refitAssay()) with another engine or model
+  # without reading and averaging the spectra again
+  featureVariance <- apply(avg$intmat, 2, var)
+  fitIdx <- filterVariance(featureVariance,
                            method = varFilterMethod,
                            verbose = verbose)
 
@@ -215,7 +219,10 @@ fitCurve <- function(spec,
                      normMeth = normMeth,
                      binTol = binTol,
                      SinglePointRecal = SinglePointRecal,
-                     fitEngine = fitEngine
+                     fitEngine = fitEngine,
+                     # the variance per feature decides which curves are fitted;
+                     # keeping it allows a refit without the spectra
+                     featureVariance = featureVariance
                    )
   )
 
