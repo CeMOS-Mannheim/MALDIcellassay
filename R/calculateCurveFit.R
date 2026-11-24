@@ -171,6 +171,13 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
 #' Four parameters first, then five, then a flat line. The start values are the
 #' ones `drc` computes itself, so this path has no dependency on `nplr`.
 #'
+#' When the first attempt fails, it is repeated once with the coefficients of a
+#' fit of the concentration means as start values. On very noisy spectra the
+#' start values drc derives from the raw points can be so far off that `optim()`
+#' raises an error before it starts; the means give it a starting point that the
+#' same data supports. It is a rescue, not the way in: the standard values are
+#' tried first.
+#'
 #' @inheritParams .fitCurveNplr
 #'
 #' @return
@@ -181,6 +188,10 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
   fit <- tryCatch(.fitDrc(concLog, resp, npars = 4, ...), error = function(cond) NULL)
   if (!is.null(fit) && !.fitConverged(fit)) {
     fit <- NULL
+  }
+
+  if (is.null(fit)) {
+    fit <- .fitDrcFromMeans(concLog, resp, ...)
   }
 
   if (is.null(fit)) {
@@ -197,4 +208,44 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
   }
 
   return(fit)
+}
+
+#' The same curve, started from the concentration means
+#'
+#' @details
+#' Fits the means of the concentrations (standard start values) and uses their
+#' coefficients as the start values for the fit of all observations. The means
+#' are less noisy than the single spectra, so this starting point is available
+#' even where `drc`'s own one is not.
+#'
+#' @inheritParams .fitCurveDrc
+#'
+#' @return
+#' A `drc` object, `NULL` when it does not work either.
+#' @noRd
+.fitDrcFromMeans <- function(concLog, resp, ...) {
+  uniqueConc <- sort(unique(concLog))
+  if (length(uniqueConc) < 4L || length(concLog) == length(uniqueConc)) {
+    # nothing is replicated, so there is no mean to start from
+    return(NULL)
+  }
+
+  means <- vapply(uniqueConc, function(value) {
+    mean(resp[concLog == value], na.rm = TRUE)
+  }, numeric(1))
+
+  startingFit <- tryCatch(.fitDrc(uniqueConc, means, npars = 4, ...),
+                          error = function(cond) NULL)
+  if (is.null(startingFit) || !.fitConverged(startingFit)) {
+    return(NULL)
+  }
+
+  fit <- tryCatch(
+    .fitDrc(concLog, resp, npars = 4, start = stats::coef(startingFit), ...),
+    error = function(cond) NULL
+  )
+  if (!is.null(fit) && !.fitConverged(fit)) {
+    fit <- NULL
+  }
+  fit
 }
