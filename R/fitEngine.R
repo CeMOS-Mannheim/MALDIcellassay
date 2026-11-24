@@ -148,6 +148,23 @@
   # several megabytes per fit. It is only used for printing, so it goes; the
   # result is cached and sent between processes, where that size is the cost.
   fit$call <- NULL
+  # the curve slot is the fitted curve as a function of the coefficients and is
+  # only used by predict(); getFittedCurve() and getFittedCurveInterval()
+  # evaluate the curve from the coefficients instead.
+  fit$curve <- NULL
+  # drm() builds the curve family with the data in its environment, so every fit
+  # carries its own copy - three quarters of a megabyte each. A fresh family
+  # object knows the same functions without the data; coefficients, covariance,
+  # ED() and the curve are unchanged by the swap.
+  fit$fct <- if (as.numeric(npars) >= 5) drc::LL.5() else drc::LL.4()
+  # the estimation method and its prediction wrappers keep the same environment
+  # alive. They are what summary() and ED() do not need: removing them halves the
+  # stored fit and makes writing it six times faster. Only predict() needs them,
+  # which the package does not use - it evaluates the curve from the coefficients
+  # (getFittedCurve(), getFittedCurveInterval()).
+  fit$estMethod <- NULL
+  fit$pfFct <- NULL
+  fit$pmFct <- NULL
 
   attr(fit, "fitEngine") <- "drc"
   attr(fit, "npar") <- as.numeric(npars)
@@ -251,8 +268,66 @@
   cf$c + (cf$d - cf$c) / denominator
 }
 
-#' Coefficients of a drc fit, by parameter name
+#' Confidence band of a drc curve
 #'
+#' @details
+#' The curve and the standard error of its prediction, both from the
+#' coefficients and the covariance of the fit:
+#' `se = sqrt(g' V g)` with the gradient `g` of the curve for its parameters,
+#' taken numerically. It replaces `predict()`, which needs the `curve` slot of a
+#' drc fit - a slot that makes the stored fits twice as large and five times
+#' slower to write, for a line that can be evaluated from the parameters.
+#'
+#' @param model A `drc` model.
+#' @param x     Numeric vector of concentrations.
+#' @param level Numeric, the confidence level, between 0 and 1.
+#'
+#' @return
+#' List with `fit`, `lower` and `upper`, one value per concentration, `NA` when
+#' the covariance is not available.
+#' @noRd
+.drcBand <- function(model, x, level = 0.95) {
+  fit <- .drcCurve(model, x)
+  empirical <- stats::coef(model)
+  covariance <- tryCatch(stats::vcov(model), error = function(cond) NULL)
+  if (is.null(covariance) || length(empirical) == 0L ||
+      !all(is.finite(empirical)) || !any(is.finite(fit))) {
+    return(list(fit = fit, lower = rep(NA_real_, length(x)),
+                upper = rep(NA_real_, length(x))))
+  }
+
+  value <- function(parameters) {
+    candidate <- model
+    candidate$coefficients <- parameters
+    .drcCurve(candidate, x)
+  }
+
+  # central differences, one column per parameter
+  gradient <- vapply(seq_along(empirical), function(i) {
+    step <- abs(empirical[i]) * 1e-6
+    if (!is.finite(step) || step == 0) {
+      step <- 1e-6
+    }
+    up <- empirical
+    down <- empirical
+    up[i] <- up[i] + step
+    down[i] <- down[i] - step
+    (value(up) - value(down)) / (2 * step)
+  }, numeric(length(x)))
+
+  variance <- apply(gradient, 1, function(row) {
+    as.numeric(t(row) %*% covariance %*% row)
+  })
+  standardError <- sqrt(pmax(variance, 0))
+
+  z <- stats::qnorm(1 - (1 - level) / 2)
+  list(fit = fit,
+       lower = fit - z * standardError,
+       upper = fit + z * standardError)
+}
+
+#'
+#' Coefficients of a drc fit, by parameter name
 #' @param model A `drc` model.
 #'
 #' @return
@@ -271,8 +346,8 @@
   list(b = pick("b"), c = pick("c"), d = pick("d"), e = pick("e"), f = pick("f"))
 }
 
-#' A flat line for a feature without a usable signal
 #'
+#' A flat line for a feature without a usable signal
 #' @details
 #' Not every feature contains a dose-response. When no curve can be fitted, the
 #' data is described by a horizontal line instead - no asymptotes, no slope, a

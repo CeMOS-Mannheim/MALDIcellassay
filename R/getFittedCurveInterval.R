@@ -47,7 +47,6 @@ getFittedCurveInterval <- function(object, mzIdx = NULL, level = 0.95) {
     stop("Could not find all mzIdx in the assay.\n")
   }
 
-  z <- stats::qnorm(1 - (1 - level) / 2)
   rows <- lapply(mzIdx, function(i) {
     model <- fits[[i]]$model
     curve <- .fitCurve(model)
@@ -57,31 +56,14 @@ getFittedCurveInterval <- function(object, mzIdx = NULL, level = 0.95) {
       return(row)
     }
 
-    prediction <- tryCatch(
-      suppressMessages(suppressWarnings(
-        stats::predict(model, newdata = data.frame(x = 10^curve$x), se.fit = TRUE)
-      )),
-      error = function(e) NULL
-    )
-    if (is.null(prediction)) {
+    # from the coefficients and the covariance, so the fit does not have to keep
+    # drc's curve slot
+    band <- .drcBand(model, 10^curve$x, level)
+    if (length(band$fit) != nrow(row)) {
       return(row)
     }
-    # drc returns a matrix with the prediction and its standard error, a plain
-    # model a list - accept both
-    if (is.matrix(prediction) && all(c("Prediction", "SE") %in% colnames(prediction))) {
-      fit <- prediction[, "Prediction"]
-      se <- prediction[, "SE"]
-    } else if (is.list(prediction) && !is.null(prediction$se.fit)) {
-      fit <- prediction$fit
-      se <- prediction$se.fit
-    } else {
-      return(row)
-    }
-    if (length(fit) != nrow(row) || length(se) != nrow(row)) {
-      return(row)
-    }
-    row$lower <- as.numeric(fit) - z * as.numeric(se)
-    row$upper <- as.numeric(fit) + z * as.numeric(se)
+    row$lower <- as.numeric(band$lower)
+    row$upper <- as.numeric(band$upper)
     return(row)
   })
 
