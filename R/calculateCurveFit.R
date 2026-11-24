@@ -237,7 +237,8 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
     return(.fitNoFit(concLog, resp))
   }
 
-  return(fit)
+  # only now, once the model is chosen: AIC() needs the estimation method
+  return(.stripDrcFit(fit, npars = .fitParameters(fit)$npar))
 }
 
 #' The same curve, started from the concentration means
@@ -279,3 +280,4 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
   }
   fit
 }
+

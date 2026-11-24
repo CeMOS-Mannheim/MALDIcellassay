@@ -144,32 +144,44 @@
     stop("drm() could not fit this curve.\n", call. = FALSE)
   }
 
-  # the call of drm() carries the data and the environment it was evaluated in -
-  # several megabytes per fit. It is only used for printing, so it goes; the
-  # result is cached and sent between processes, where that size is the cost.
-  fit$call <- NULL
-  # the curve slot is the fitted curve as a function of the coefficients and is
-  # only used by predict(); getFittedCurve() and getFittedCurveInterval()
-  # evaluate the curve from the coefficients instead.
-  fit$curve <- NULL
-  # drm() builds the curve family with the data in its environment, so every fit
-  # carries its own copy - three quarters of a megabyte each. A fresh family
-  # object knows the same functions without the data; coefficients, covariance,
-  # ED() and the curve are unchanged by the swap.
-  fit$fct <- if (as.numeric(npars) >= 5) drc::LL.5() else drc::LL.4()
-  # the estimation method and its prediction wrappers keep the same environment
-  # alive. They are what summary() and ED() do not need: removing them halves the
-  # stored fit and makes writing it six times faster. Only predict() needs them,
-  # which the package does not use - it evaluates the curve from the coefficients
-  # (getFittedCurve(), getFittedCurveInterval()).
-  fit$estMethod <- NULL
-  fit$pfFct <- NULL
-  fit$pmFct <- NULL
-
   attr(fit, "fitEngine") <- "drc"
   attr(fit, "npar") <- as.numeric(npars)
   attr(fit, "weights") <- if (is.null(weights)) NULL else weights
   return(fit)
+}
+
+#' Shrink a fitted drc model to what the package uses
+#'
+#' @details
+#' `drm()` keeps the call, the curve family with its data, the estimation method
+#' and the prediction wrappers. For a stored result that is a lot of weight that
+#' nothing needs: the call is only printed, the curve is evaluated from the
+#' coefficients (`getFittedCurve()`, `getFittedCurveInterval()`) and `predict()`
+#' is not part of the package.
+#'
+#' It has to happen *after* the model choice - `AIC()` needs the estimation
+#' method - so the fitting functions call it on the model they keep.
+#'
+#' @param fit A fitted `drc` model.
+#' @param npars Numeric, 4 or 5.
+#'
+#' @return
+#' The same model without those slots; coefficients, covariance, `ED()` and the
+#' goodness of fit are unchanged.
+#' @noRd
+.stripDrcFit <- function(fit, npars) {
+  # the call of drm() carries the data and the environment it was evaluated in -
+  # several megabytes per fit
+  fit$call <- NULL
+  fit$curve <- NULL
+  # drm() builds the curve family with the data in its environment, so every fit
+  # carries its own copy - three quarters of a megabyte each. A fresh family
+  # object knows the same functions without the data.
+  fit$fct <- if (as.numeric(npars) >= 5) drc::LL.5() else drc::LL.4()
+  fit$estMethod <- NULL
+  fit$pfFct <- NULL
+  fit$pmFct <- NULL
+  fit
 }
 
 #' The start values drc proposes
