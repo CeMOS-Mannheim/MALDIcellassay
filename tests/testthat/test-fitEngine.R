@@ -98,9 +98,9 @@ test_that("a lack of fit is reported, a good fit is not", {
 
   lof <- getLackOfFit(res)
   expect_equal(colnames(lof),
-               c("mzIdx", "mz", "F", "df1", "df2", "p_value", "systematic"))
-  # the share of the residual variance that is systematic, between 0 and 1
-  expect_true(all(lof$systematic >= 0 & lof$systematic <= 1, na.rm = TRUE))
+               c("mzIdx", "mz", "F", "df1", "df2", "p_value", "systematic_misfit"))
+  # the share of the total variance that is a systematic misfit, 0 to 1
+  expect_true(all(lof$systematic_misfit >= 0 & lof$systematic_misfit <= 1, na.rm = TRUE))
   expect_equal(nrow(lof), length(getCurveFits(res)))
   # the test needs the replicates of the concentrations
   expect_true(any(is.finite(lof$p_value)))
@@ -213,3 +213,5 @@ test_that("the confidence intervals come from drc", {
   # and the width of the interval grows when the data says less
   expect_error(getConfidenceIntervals(res, level = 2), "level")
 })
+
+

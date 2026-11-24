@@ -11,8 +11,8 @@ getLackOfFit(object)
 }
 \value{
 A tibble with the columns \code{mzIdx}, \code{mz}, \code{F}, \code{df1}, \code{df2}, \code{p_value} and
-\code{systematic} (the share of the total variance that is systematic instead of
-noise, 0 to 1), \code{NA} where the test cannot be computed.
+\code{systematic_misfit} (the share of the total variance that is a systematic
+misfit instead of noise, 0 to 1), \code{NA} where the test cannot be computed.
 }
 \description{
 Lack-of-fit test of the fitted curves
@@ -40,11 +40,12 @@ enough to resolve a deviation that does not matter. Use it to mark the
 features that are demonstrably not a dose-response curve, not to certify the
 others.
 
-The size of the deviation is the column \code{systematic}: the share of the total
-variance that the model cannot explain and that is not noise. Together with
-\code{R2} (the share explained) and the pure error it adds up to one, so a feature
-can have a tiny p value and still be described well - 93.2 \% explained and
-1.6 \% systematic is the published target of Unger2020, with p = 5.6e-07.
+The size of the deviation is the column \code{systematic_misfit}: the share of the
+total variance that the model cannot explain and that is not noise. Together
+with \code{R2} (the share explained) and the pure error it adds up to one, so a
+feature can have a tiny p value and still be described well - 93.0 \% explained
+and 1.6 \% systematic misfit is the published target of Unger2020, with
+p = 5.6e-07.
 
 The test needs replicates per concentration. Without them there is no pure
 error and the function returns \code{NA}.

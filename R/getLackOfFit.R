@@ -25,19 +25,20 @@
 #' features that are demonstrably not a dose-response curve, not to certify the
 #' others.
 #'
-#' The size of the deviation is the column `systematic`: the share of the total
-#' variance that the model cannot explain and that is not noise. Together with
-#' `R2` (the share explained) and the pure error it adds up to one, so a feature
-#' can have a tiny p value and still be described well - 93.2 % explained and
-#' 1.6 % systematic is the published target of Unger2020, with p = 5.6e-07.
+#' The size of the deviation is the column `systematic_misfit`: the share of the
+#' total variance that the model cannot explain and that is not noise. Together
+#' with `R2` (the share explained) and the pure error it adds up to one, so a
+#' feature can have a tiny p value and still be described well - 93.0 % explained
+#' and 1.6 % systematic misfit is the published target of Unger2020, with
+#' p = 5.6e-07.
 #'
 #' The test needs replicates per concentration. Without them there is no pure
 #' error and the function returns `NA`.
 #'
 #' @return
 #' A tibble with the columns `mzIdx`, `mz`, `F`, `df1`, `df2`, `p_value` and
-#' `systematic` (the share of the total variance that is systematic instead of
-#' noise, 0 to 1), `NA` where the test cannot be computed.
+#' `systematic_misfit` (the share of the total variance that is a systematic
+#' misfit instead of noise, 0 to 1), `NA` where the test cannot be computed.
 #' @export
 #'
 #' @importFrom tibble tibble
@@ -53,14 +54,14 @@ getLackOfFit <- function(object) {
   if (length(fits) == 0L) {
     return(tibble(mzIdx = numeric(0), mz = numeric(0), F = numeric(0),
                   df1 = numeric(0), df2 = numeric(0), p_value = numeric(0),
-                  systematic = numeric(0)))
+                  systematic_misfit = numeric(0)))
   }
 
   rows <- lapply(seq_along(fits), function(i) {
     model <- fits[[i]]$model
     row <- data.frame(mzIdx = i, mz = as.numeric(names(fits)[i]),
                       F = NA_real_, df1 = NA_real_, df2 = NA_real_,
-                      p_value = NA_real_, systematic = NA_real_)
+                      p_value = NA_real_, systematic_misfit = NA_real_)
 
     observed <- tryCatch(.fitData(model), error = function(e) NULL)
     if (is.null(observed) || length(observed$x) == 0L) {
@@ -97,12 +98,14 @@ getLackOfFit <- function(object) {
     row$df2 <- df2
     row$p_value <- stats::pf(statistic, df1, df2, lower.tail = FALSE)
     # of the total variance, so it can be read next to R2: the share the curve
-    # explains, the share that is noise and the share that is systematic add up
+    # explains, the share that is noise and the share of the systematic misfit
+    # add up
     total <- sum((y - mean(y))^2)
-    row$systematic <- if (is.finite(total) && total > 0) lackOfFit / total else NA_real_
+    row$systematic_misfit <- if (is.finite(total) && total > 0) lackOfFit / total else NA_real_
     return(row)
   })
 
   res <- bind_rows(rows)
   return(tibble::as_tibble(res))
 }
+
