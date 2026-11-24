@@ -45,7 +45,8 @@
 #' # for faster runtime we let it run on 5 peaks only
 #' fits <- calculateCurveFit(Blank2022intmat, idx = 1:5)
 calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
-                              conc = NULL, fitModel = c("prefer4PL", "best"), ...) {
+                              conc = NULL, fitModel = c("prefer4PL", "best"),
+                              progress = NULL, ...) {
   if (is.null(conc)) {
     if (length(rownames(intmat)) == 0) {
       stop("intmat must have concentrations as rownames!\n")
@@ -60,6 +61,10 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
   current_res <- vector("list", length = length(idx))
   names(current_res) <- colnames(intmat[, idx])
   for (j in 1:length(idx)) {
+    if (!is.null(progress)) {
+      # the caller can report how far the fitting is without reading the console
+      progress(j, length(idx))
+    }
     if(verbose) {
       cat("fitting", round(as.numeric(colnames(intmat)[j]), 3),
           paste0("(", j, "/", length(idx), ")\n"))  
