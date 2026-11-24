@@ -4,17 +4,12 @@
 \alias{getConfidenceIntervals}
 \title{Confidence intervals of the dose-response curve fits}
 \usage{
-getConfidenceIntervals(object, level = 0.95, statistics = NULL)
+getConfidenceIntervals(object, level = 0.95)
 }
 \arguments{
 \item{object}{Object of class \code{MALDIassay}}
 
 \item{level}{Numeric, the confidence level, between 0 and 1.}
-
-\item{statistics}{Tibble, the result of
-\code{getPeakStatistics(object, summarise = FALSE)}, when the
-caller already has it - building it is the expensive part
-and it is needed for the scatter of the replicates.}
 }
 \value{
 A tibble with the columns \code{mzIdx}, \code{mz}, \code{pEC50}, \code{pEC50_low}, \code{pEC50_high}
@@ -29,12 +24,12 @@ concentration at the level of the fitted curve \code{pEC50} refers to (see
 \code{\link{getPeakStatistics}}), computed with the delta method on the
 covariance of the fit.
 
-The covariance of the fit describes the averaged concentrations, so its
-interval is as narrow as if every concentration had been measured once. The
-scatter of the single spectra is used to widen it to the precision of one
-measurement (see \code{.intervalScaleFactor()}); an interval is never narrowed by
-that. It describes the measurement precision inside this experiment, not the
-reproducibility across experiments.
+The fit uses the single spectra (see \code{\link{singleSpectraMatrix}}), so
+the covariance describes the scatter of one measurement and the interval is
+the one of the fit - nothing is scaled afterwards. It describes the spread
+from spectrum to spectrum inside this experiment, not the reproducibility
+across experiments: spectra of one well share their preparation, so a repeat
+of the experiment can scatter more than this interval says.
 
 Only the engine \code{drc} reports a covariance of the fit, so for an assay fitted
 with \code{nplr} the function returns \code{NA} and says so instead of inventing an

@@ -2,10 +2,6 @@
 #'
 #' @param object Object of class `MALDIassay`
 #' @param level  Numeric, the confidence level, between 0 and 1.
-#' @param statistics Tibble, the result of
-#'                   `getPeakStatistics(object, summarise = FALSE)`, when the
-#'                   caller already has it - building it is the expensive part
-#'                   and it is needed for the scatter of the replicates.
 #'
 #' @details
 #' The intervals are the ones `drc` provides for the effect concentration: the
@@ -13,12 +9,12 @@
 #' \code{\link{getPeakStatistics}}), computed with the delta method on the
 #' covariance of the fit.
 #'
-#' The covariance of the fit describes the averaged concentrations, so its
-#' interval is as narrow as if every concentration had been measured once. The
-#' scatter of the single spectra is used to widen it to the precision of one
-#' measurement (see `.intervalScaleFactor()`); an interval is never narrowed by
-#' that. It describes the measurement precision inside this experiment, not the
-#' reproducibility across experiments.
+#' The fit uses the single spectra (see \code{\link{singleSpectraMatrix}}), so
+#' the covariance describes the scatter of one measurement and the interval is
+#' the one of the fit - nothing is scaled afterwards. It describes the spread
+#' from spectrum to spectrum inside this experiment, not the reproducibility
+#' across experiments: spectra of one well share their preparation, so a repeat
+#' of the experiment can scatter more than this interval says.
 #'
 #' Only the engine `drc` reports a covariance of the fit, so for an assay fitted
 #' with `nplr` the function returns `NA` and says so instead of inventing an
@@ -40,7 +36,7 @@
 #' # needs an assay fitted with fitCurve(fitEngine = "drc")
 #' getConfidenceIntervals(Blank2022res)
 #' }
-getConfidenceIntervals <- function(object, level = 0.95, statistics = NULL) {
+getConfidenceIntervals <- function(object, level = 0.95) {
   stopIfNotIsMALDIassay(object)
   if (!is.numeric(level) || length(level) != 1L || is.na(level) ||
       level <= 0 || level >= 1) {
@@ -68,11 +64,6 @@ getConfidenceIntervals <- function(object, level = 0.95, statistics = NULL) {
       level = level
     ))
   }
-
-  # the precision of one concentration comes from the single spectra, not from
-  # the scatter of the averaged values the fit saw
-  replicate <- .replicateVariance(object, seq_along(fits), statistics)
-  maxFactor <- if (all(is.na(replicate$df))) 10 else sqrt(max(replicate$df + 1))
 
   rows <- lapply(seq_along(fits), function(i) {
     model <- fits[[i]]$model
@@ -110,7 +101,6 @@ getConfidenceIntervals <- function(object, level = 0.95, statistics = NULL) {
       return(row)
     }
 
-    stderr <- stderr * .intervalScaleFactor(model, replicate$variance[i], maxFactor)
     bounds <- .logSymmetricInterval(estimate, stderr, level)
     row$pEC50 <- -log10(estimate)
     row$pEC50_low <- -log10(bounds$upper)

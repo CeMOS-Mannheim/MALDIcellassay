@@ -18,7 +18,17 @@
 #' head(getCurveData(Blank2022res, mzIdx = 1))
 getCurveData <- function(object, mzIdx = NULL) {
   stopIfNotIsMALDIassay(object)
-  .fitTable(object, mzIdx, .fitData, "intensity")
+  table <- .fitTable(object, mzIdx, .fitData, "intensity")
+
+  # the fit may have seen several spectra per concentration; the plot shows one
+  # point per concentration
+  if (nrow(table) == 0L) {
+    return(table)
+  }
+  table %>%
+    dplyr::group_by(.data$mzIdx, .data$mz, .data$conc) %>%
+    dplyr::summarise(intensity = mean(.data$intensity), .groups = "drop") %>%
+    dplyr::arrange(.data$mzIdx, .data$conc)
 }
 
 #' The fitted curves

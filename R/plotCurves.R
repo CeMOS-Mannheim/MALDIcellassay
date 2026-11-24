@@ -51,7 +51,10 @@ plotCurves <- function(object, mzIdx = NULL, errorbars = c("none", "sd", "sem"))
     points <- .fitData(model)
     
     df_C <- tibble(xC = curve$x, yC = curve$y)
-    df_P <- tibble(x = points$x, y = points$y)
+    # one point per concentration, the fit itself may have seen several spectra
+    df_P <- tibble(x = points$x, y = points$y) %>%
+      group_by(.data$x) %>%
+      summarise(y = mean(.data$y), .groups = "drop")
     
     int <- vapply(getSinglePeaks(object), function(x) {
       targetmass <- mz

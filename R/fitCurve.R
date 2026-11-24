@@ -155,12 +155,26 @@ fitCurve <- function(spec,
     cat(timeNow(), "fitting curves... \n")
   }
   
-  res_list <- calculateCurveFit(intmat = avg$intmat,
-                                idx = filterVariance(apply(avg$intmat, 2, var),
-                                                     method = varFilterMethod,
-                                                     verbose = verbose),
-                                verbose = verbose,
-                                fitEngine = fitEngine)
+  fitIdx <- filterVariance(apply(avg$intmat, 2, var),
+                           method = varFilterMethod,
+                           verbose = verbose)
+
+  if (fitEngine == "drc") {
+    # every single spectrum enters the fit, so the covariance describes the
+    # precision of a measurement and not the one of a concentration mean
+    singleMat <- singleSpectraMatrix(singlePeaks)
+    res_list <- calculateCurveFit(intmat = singleMat,
+                                  idx = fitIdx,
+                                  verbose = verbose,
+                                  fitEngine = fitEngine,
+                                  conc = attr(singleMat, "conc"))
+  } else {
+    # nplr is kept for the published results and stays on the concentration means
+    res_list <- calculateCurveFit(intmat = avg$intmat,
+                                  idx = fitIdx,
+                                  verbose = verbose,
+                                  fitEngine = fitEngine)
+  }
 
   # peak statistics
   stat_df <- calculatePeakStatistics(curveFits = res_list,

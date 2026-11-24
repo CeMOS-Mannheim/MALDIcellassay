@@ -1,10 +1,6 @@
 #' Lack-of-fit test of the fitted curves
 #'
 #' @param object Object of class `MALDIassay`
-#' @param statistics Tibble, the result of
-#'                   `getPeakStatistics(object, summarise = FALSE)`, when the
-#'                   caller already has it - building it is the expensive part
-#'                   and it is needed for the replicates.
 #'
 #' @details
 #' The test asks whether the dose-response model describes the data worse than
@@ -18,13 +14,16 @@
 #' \deqn{F = ((SSE - SSPE) / (k - p)) / (SSPE / (N - k))}
 #'
 #' with `k` concentrations, `p` parameters and `N` spectra, `k - p` and `N - k`
-#' degrees of freedom.
+#' degrees of freedom. The fit uses the single spectra (see
+#' \code{\link{singleSpectraMatrix}}), so the test compares like with like.
 #'
 #' **A small p value is evidence that the model does not fit.** A large one is
 #' *not* evidence that it does: with 8 to 12 concentrations the test has little
-#' power, so a feature can pass it without being described well. Use it to mark
-#' the features that are demonstrably not a dose-response curve, not to certify
-#' the others.
+#' power, and with 16 spectra per concentration it has a lot - a curve that is
+#' good in practice can still be rejected because the replicates are precise
+#' enough to resolve a deviation that does not matter. Use it to mark the
+#' features that are demonstrably not a dose-response curve, not to certify the
+#' others.
 #'
 #' The test needs replicates per concentration. Without them there is no pure
 #' error and the function returns `NA`.
@@ -40,7 +39,7 @@
 #' @examples
 #' data(Blank2022res)
 #' head(getLackOfFit(Blank2022res))
-getLackOfFit <- function(object, statistics = NULL) {
+getLackOfFit <- function(object) {
   stopIfNotIsMALDIassay(object)
 
   fits <- getCurveFits(object)
@@ -49,47 +48,33 @@ getLackOfFit <- function(object, statistics = NULL) {
                   df1 = numeric(0), df2 = numeric(0), p_value = numeric(0)))
   }
 
-  statistics <- .replicateStats(object, statistics)
-
   rows <- lapply(seq_along(fits), function(i) {
     model <- fits[[i]]$model
     row <- data.frame(mzIdx = i, mz = as.numeric(names(fits)[i]),
                       F = NA_real_, df1 = NA_real_, df2 = NA_real_,
                       p_value = NA_real_)
 
-    # the replicates of this feature: mean, scatter and count per concentration
-    part <- if (is.null(statistics)) NULL else statistics[statistics$mzIdx == i, , drop = FALSE]
-    if (is.null(part) || nrow(part) == 0L) {
+    observed <- tryCatch(.fitData(model), error = function(e) NULL)
+    if (is.null(observed) || length(observed$x) == 0L) {
       return(row)
     }
-    weights <- part$n - 1
-    keep <- is.finite(weights) & weights > 0 & is.finite(part$stdev)
-    if (!any(keep)) {
-      return(row)
-    }
-    part <- part[keep, , drop = FALSE]
-    weights <- weights[keep]
-
-    sspe <- sum(weights * part$stdev^2)
-    df2 <- sum(weights)
-    if (!is.finite(sspe) || sspe <= 0 || df2 <= 0) {
-      return(row)
-    }
-
-    # residual sum of squares of the model over the individual spectra: the
-    # squared deviation of a concentration mean counts for each of its spectra
-    observed <- .fitData(model)
+    y <- observed$y
     fittedAt <- .fitFittedValues(model)
-    j <- match(round(part$concLog, 6), round(observed$x, 6))
-    if (anyNA(j)) {
-      return(row)
-    }
-    sse <- sum(part$n[keep] * (part$mean - fittedAt[j])^2, na.rm = TRUE)
 
-    df1 <- length(fittedAt) - .fitParameters(model)$npar
-    if (!is.finite(df1) || df1 <= 0) {
+    # pure error: the scatter of the replicates around the mean of their
+    # concentration
+    groups <- split(y, observed$x)
+    sspe <- sum(vapply(groups, function(values) {
+      sum((values - mean(values))^2)
+    }, numeric(1)))
+    k <- length(groups)
+    df2 <- length(y) - k
+    df1 <- k - .fitParameters(model)$npar
+    if (!is.finite(sspe) || sspe <= 0 || df2 <= 0 || df1 <= 0) {
       return(row)
     }
+
+    sse <- sum((y - fittedAt)^2, na.rm = TRUE)
 
     # the model cannot be worse than the replicates; a negative difference is
     # rounding, not evidence of a good fit

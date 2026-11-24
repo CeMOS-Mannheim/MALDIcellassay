@@ -7,6 +7,11 @@
 #' @param verbose   Logical, print logs to console.
 #' @param fitEngine Character, the engine used for the fits. Either `drc`
 #'                  (default) or `nplr`. See \code{\link{fitCurve}}.
+#' @param conc      Numeric vector, the concentration of every row of `intmat`,
+#'                  when the rows are single spectra instead of concentration
+#'                  means. A concentration may then appear several times and
+#'                  every observation enters the fit with weight one. `NULL`
+#'                  (default) takes the rownames as the concentrations.
 #' @param ...       Additional arguments passed to the fit engine.
 #'
 #' @details
@@ -14,6 +19,11 @@
 #' structure for both of them: a list with one entry per m/z value, each
 #' holding the model and the data it was fitted to. The model is an `nplr`
 #' object for the engine `nplr` and a `drc` object for the engine `drc`.
+#'
+#' With `conc` the fit uses every single spectrum (see
+#' \code{\link{singleSpectraMatrix}}). The start values are the ones `drc`
+#' computes from the data itself - the fit is meant to work without a
+#' preliminary step.
 #'
 #' @return
 #' List of curve fits.
@@ -28,9 +38,16 @@
 #' 
 #' # for faster runtime we let it run on 5 peaks only
 #' fits <- calculateCurveFit(Blank2022intmat, idx = 1:5)
-calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc", ...) {
-  if (length(rownames(intmat)) == 0) {
-    stop("intmat must have concentrations as rownames!\n")
+calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
+                              conc = NULL, ...) {
+  if (is.null(conc)) {
+    if (length(rownames(intmat)) == 0) {
+      stop("intmat must have concentrations as rownames!\n")
+    }
+    conc <- as.numeric(rownames(intmat))
+  }
+  if (!is.numeric(conc) || length(conc) != nrow(intmat)) {
+    stop("conc must give one concentration for every row of intmat.\n")
   }
   fitEngine <- .requireFitEngine(fitEngine)
 
@@ -44,8 +61,7 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc", ..
     
     df <- intmat[, idx[j]] %>%
       as_tibble() %>%
-      mutate(conc = rownames(intmat)) %>%
-      mutate(conc = as.numeric(.data$conc)) %>%
+      mutate(conc = conc) %>%
       arrange(.data$conc)
 
     # transform concentrations to log10 and handle zero concentrations.

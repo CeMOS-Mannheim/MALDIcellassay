@@ -106,7 +106,7 @@ test_that("a lack of fit is reported, a good fit is not", {
   expect_true(all(lof$df2 > 0, na.rm = TRUE))
 })
 
-test_that("the interval of the EC50 is widened by the scatter of the spectra", {
+test_that("the fit uses every single spectrum", {
   skip_if_not_installed("drc")
 
   res <- suppressWarnings(
@@ -122,15 +122,22 @@ test_that("the interval of the EC50 is widened by the scatter of the spectra", {
   )
 
   fits <- getCurveFits(res)
-  replicate <- .replicateVariance(res, seq_along(fits))
   model <- fits[[1]]$model
-  factor <- .intervalScaleFactor(model, replicate$variance[1], maximum = 4)
-  # the mean of n replicates is more precise than one measurement, so the factor
-  # is at least 1 and at most what the replicates can explain
-  expect_gte(factor, 1)
-  expect_lte(factor, 4)
-  # without a variance there is nothing to widen
-  expect_equal(.intervalScaleFactor(model, NA_real_), 1)
+  observations <- .fitData(model)
+  spectra <- getSinglePeaks(res)
+
+  # the fit sees all spectra, not the mean of every concentration
+  expect_equal(length(observations$y), length(spectra))
+  expect_gt(length(unique(observations$x)), 1L)
+  expect_true(any(table(observations$x) > 1L))
+
+  # and the interval comes from that fit, nothing is scaled afterwards
+  ci <- getConfidenceIntervals(res)
+  ed <- suppressMessages(drc::ED(model, 50, type = "relative", interval = "none",
+                                 display = FALSE))
+  expected <- .logSymmetricInterval(ed[1, "Estimate"], ed[1, "Std. Error"], 0.95)
+  hit <- which(ci$mzIdx == 1L)
+  expect_equal(ci$pEC50_high[hit], -log10(expected$lower), tolerance = 1e-6)
 })
 
 test_that("a drc assay has the same interface", {
