@@ -150,6 +150,31 @@
   return(fit)
 }
 
+#' The curve family object, made once
+#'
+#' @details
+#' `drc::LL.4()` builds an object of functions whose environments are large
+#' enough that a stored fit keeps ~190 kB of them - every fit its own copy. One
+#' shared object per family removes that: a fitted model then weighs a few
+#' kilobytes, and a result with hundreds of them stays small enough to write in a
+#' second.
+#'
+#' @param npars Numeric, 4 or 5.
+#'
+#' @return
+#' The shared `drc` curve family object.
+#' @noRd
+.drcFamily <- function(npars) {
+  key <- if (as.numeric(npars) >= 5) "LL.5" else "LL.4"
+  if (is.null(.drcFamilies[[key]])) {
+    .drcFamilies[[key]] <- if (key == "LL.5") drc::LL.5() else drc::LL.4()
+  }
+  .drcFamilies[[key]]
+}
+
+# the shared family objects, one per curve family
+.drcFamilies <- new.env(parent = emptyenv())
+
 #' Shrink a fitted drc model to what the package uses
 #'
 #' @details
@@ -174,10 +199,9 @@
   # several megabytes per fit
   fit$call <- NULL
   fit$curve <- NULL
-  # drm() builds the curve family with the data in its environment, so every fit
-  # carries its own copy - three quarters of a megabyte each. A fresh family
-  # object knows the same functions without the data.
-  fit$fct <- if (as.numeric(npars) >= 5) drc::LL.5() else drc::LL.4()
+  # drm() builds the curve family with the data in its environment; the shared
+  # one knows the same functions without the data
+  fit$fct <- .drcFamily(npars)
   fit$estMethod <- NULL
   fit$pfFct <- NULL
   fit$pmFct <- NULL
