@@ -4,7 +4,13 @@
 \alias{loadSpectra}
 \title{load bruker MALDI target plate spectra}
 \usage{
-loadSpectra(Dir, filter = NA, nameSpectra = TRUE, verbose = TRUE)
+loadSpectra(
+  Dir,
+  filter = NA,
+  nameSpectra = TRUE,
+  verbose = TRUE,
+  progress = NULL
+)
 }
 \arguments{
 \item{Dir}{Character, parent directory of spectra.}
@@ -14,6 +20,9 @@ loadSpectra(Dir, filter = NA, nameSpectra = TRUE, verbose = TRUE)
 \item{nameSpectra}{Logical, if TRUE the spectra in the resulting list will be named according to the dirname.}
 
 \item{verbose}{Logical, print logs to the console.}
+
+\item{progress}{Function called with the number of spectra read so far and
+the total, or NULL.}
 }
 \value{
 List of MALDIquant::MassSpectra
