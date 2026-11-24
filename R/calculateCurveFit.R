@@ -12,6 +12,12 @@
 #'                  means. A concentration may then appear several times and
 #'                  every observation enters the fit with weight one. `NULL`
 #'                  (default) takes the rownames as the concentrations.
+#' @param fitModel  Character, how the curve family is chosen for the engine
+#'                  `drc`. `"prefer4PL"` (default) takes the four parameter
+#'                  curve whenever it fits and falls back to five parameters
+#'                  only when it does not; `"best"` fits both families and lets
+#'                  AIC decide, so a curve that a four parameter model only
+#'                  roughly describes becomes a five parameter curve.
 #' @param ...       Additional arguments passed to the fit engine.
 #'
 #' @details
@@ -39,7 +45,7 @@
 #' # for faster runtime we let it run on 5 peaks only
 #' fits <- calculateCurveFit(Blank2022intmat, idx = 1:5)
 calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
-                              conc = NULL, ...) {
+                              conc = NULL, fitModel = c("prefer4PL", "best"), ...) {
   if (is.null(conc)) {
     if (length(rownames(intmat)) == 0) {
       stop("intmat must have concentrations as rownames!\n")
@@ -74,7 +80,8 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
 
     mz <- round(as.numeric(colnames(intmat)[j]), 3)
     model <- if (fitEngine == "drc") {
-      .fitCurveDrc(concLog = concLog, resp = resp, mz = mz, verbose = verbose, ...)
+      .fitCurveDrc(concLog = concLog, resp = resp, mz = mz, verbose = verbose,
+                   fitModel = fitModel, ...)
     } else {
       .fitCurveNplr(concLog = concLog, resp = resp, mz = mz, verbose = verbose, ...)
     }
@@ -184,7 +191,10 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
 #' A `drc` object, or an object of class `maldiNoFit` when no curve can be
 #' fitted.
 #' @noRd
-.fitCurveDrc <- function(concLog, resp, mz = NA, verbose = TRUE, ...) {
+.fitCurveDrc <- function(concLog, resp, mz = NA, verbose = TRUE,
+                         fitModel = c("prefer4PL", "best"), ...) {
+  fitModel <- match.arg(fitModel)
+
   fit <- tryCatch(.fitDrc(concLog, resp, npars = 4, ...), error = function(cond) NULL)
   if (!is.null(fit) && !.fitConverged(fit)) {
     fit <- NULL
@@ -192,6 +202,26 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
 
   if (is.null(fit)) {
     fit <- .fitDrcFromMeans(concLog, resp, ...)
+  }
+
+  if (identical(fitModel, "best")) {
+    # a curve that a four parameter model describes only roughly is a five
+    # parameter curve: let AIC decide, it pays for the fifth parameter
+    richer <- tryCatch(.fitDrc(concLog, resp, npars = 5, ...),
+                       error = function(cond) NULL)
+    if (!is.null(richer) && !.fitConverged(richer)) {
+      richer <- NULL
+    }
+    if (!is.null(richer)) {
+      if (is.null(fit)) {
+        fit <- richer
+      } else {
+        criteria <- c(stats::AIC(fit), stats::AIC(richer))
+        if (is.finite(criteria[2L]) && criteria[2L] < criteria[1L]) {
+          fit <- richer
+        }
+      }
+    }
   }
 
   if (is.null(fit)) {

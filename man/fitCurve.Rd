@@ -20,7 +20,8 @@ fitCurve(
   normMeth = c("mz", "TIC", "median", "none"),
   SinglePointRecal = TRUE,
   verbose = TRUE,
-  fitEngine = c("drc", "nplr")
+  fitEngine = c("drc", "nplr"),
+  fitModel = c("prefer4PL", "best")
 )
 }
 \arguments{
@@ -62,6 +63,15 @@ in the diagnostics they offer. See
 \code{getCurveFits()} for the model of a single
 m/z value and \code{getFitEngine()} for the engine
 an assay was fitted with.}
+
+\item{fitModel}{Character, how the curve family is chosen for the
+engine \code{drc}. \code{"prefer4PL"} (default) takes the four
+parameter curve whenever it fits and falls back to
+five parameters only when it does not; \code{"best"}
+fits both families and lets AIC decide. The latter
+follows the advice that a significant lack of fit
+means the family is too rigid - at the price of one
+more fit per feature. Ignored for \code{nplr}.}
 }
 \value{
 Object of class \code{MALDIassay}.

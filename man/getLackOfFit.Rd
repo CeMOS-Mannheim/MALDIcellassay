@@ -10,7 +10,8 @@ getLackOfFit(object)
 \item{object}{Object of class \code{MALDIassay}}
 }
 \value{
-A tibble with the columns \code{mzIdx}, \code{mz}, \code{F}, \code{df1}, \code{df2} and \code{p_value},
+A tibble with the columns \code{mzIdx}, \code{mz}, \code{F}, \code{df1}, \code{df2}, \code{p_value} and
+\code{systematic} (the share of the residual variance that is systematic, 0 to 1),
 \code{NA} where the test cannot be computed.
 }
 \description{
@@ -38,6 +39,11 @@ good in practice can still be rejected because the replicates are precise
 enough to resolve a deviation that does not matter. Use it to mark the
 features that are demonstrably not a dose-response curve, not to certify the
 others.
+
+The size of the deviation is the column \code{systematic}: the share of the
+residual variance that the model cannot explain and that is not noise. A
+feature can have a tiny p value and still be described well - 1.6 \% of the
+variance systematic next to 93 \% explained - which the p value alone hides.
 
 The test needs replicates per concentration. Without them there is no pure
 error and the function returns \code{NA}.

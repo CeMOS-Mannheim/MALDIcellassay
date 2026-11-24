@@ -97,7 +97,10 @@ test_that("a lack of fit is reported, a good fit is not", {
   )
 
   lof <- getLackOfFit(res)
-  expect_equal(colnames(lof), c("mzIdx", "mz", "F", "df1", "df2", "p_value"))
+  expect_equal(colnames(lof),
+               c("mzIdx", "mz", "F", "df1", "df2", "p_value", "systematic"))
+  # the share of the residual variance that is systematic, between 0 and 1
+  expect_true(all(lof$systematic >= 0 & lof$systematic <= 1, na.rm = TRUE))
   expect_equal(nrow(lof), length(getCurveFits(res)))
   # the test needs the replicates of the concentrations
   expect_true(any(is.finite(lof$p_value)))

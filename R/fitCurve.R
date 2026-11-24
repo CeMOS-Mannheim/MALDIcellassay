@@ -23,6 +23,14 @@
 #'                            \code{getCurveFits()} for the model of a single
 #'                            m/z value and \code{getFitEngine()} for the engine
 #'                            an assay was fitted with.
+#' @param fitModel            Character, how the curve family is chosen for the
+#'                            engine `drc`. `"prefer4PL"` (default) takes the four
+#'                            parameter curve whenever it fits and falls back to
+#'                            five parameters only when it does not; `"best"`
+#'                            fits both families and lets AIC decide. The latter
+#'                            follows the advice that a significant lack of fit
+#'                            means the family is too rigid - at the price of one
+#'                            more fit per feature. Ignored for `nplr`.
 #'
 #' @return
 #' Object of class `MALDIassay`.
@@ -63,7 +71,8 @@ fitCurve <- function(spec,
                      normMeth = c("mz", "TIC", "median", "none"),
                      SinglePointRecal = TRUE,
                      verbose = TRUE,
-                     fitEngine = c("drc", "nplr")) {
+                     fitEngine = c("drc", "nplr"),
+                     fitModel = c("prefer4PL", "best")) {
 
   ##### match & evaluate arguments ####
   normMeth <- match.arg(normMeth)
@@ -167,6 +176,7 @@ fitCurve <- function(spec,
                                   idx = fitIdx,
                                   verbose = verbose,
                                   fitEngine = fitEngine,
+                                  fitModel = match.arg(fitModel),
                                   conc = attr(singleMat, "conc"))
   } else {
     # nplr is kept for the published results and stays on the concentration means

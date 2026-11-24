@@ -25,11 +25,17 @@
 #' features that are demonstrably not a dose-response curve, not to certify the
 #' others.
 #'
+#' The size of the deviation is the column `systematic`: the share of the
+#' residual variance that the model cannot explain and that is not noise. A
+#' feature can have a tiny p value and still be described well - 1.6 % of the
+#' variance systematic next to 93 % explained - which the p value alone hides.
+#'
 #' The test needs replicates per concentration. Without them there is no pure
 #' error and the function returns `NA`.
 #'
 #' @return
-#' A tibble with the columns `mzIdx`, `mz`, `F`, `df1`, `df2` and `p_value`,
+#' A tibble with the columns `mzIdx`, `mz`, `F`, `df1`, `df2`, `p_value` and
+#' `systematic` (the share of the residual variance that is systematic, 0 to 1),
 #' `NA` where the test cannot be computed.
 #' @export
 #'
@@ -45,14 +51,15 @@ getLackOfFit <- function(object) {
   fits <- getCurveFits(object)
   if (length(fits) == 0L) {
     return(tibble(mzIdx = numeric(0), mz = numeric(0), F = numeric(0),
-                  df1 = numeric(0), df2 = numeric(0), p_value = numeric(0)))
+                  df1 = numeric(0), df2 = numeric(0), p_value = numeric(0),
+                  systematic = numeric(0)))
   }
 
   rows <- lapply(seq_along(fits), function(i) {
     model <- fits[[i]]$model
     row <- data.frame(mzIdx = i, mz = as.numeric(names(fits)[i]),
                       F = NA_real_, df1 = NA_real_, df2 = NA_real_,
-                      p_value = NA_real_)
+                      p_value = NA_real_, systematic = NA_real_)
 
     observed <- tryCatch(.fitData(model), error = function(e) NULL)
     if (is.null(observed) || length(observed$x) == 0L) {
@@ -75,6 +82,9 @@ getLackOfFit <- function(object) {
     }
 
     sse <- sum((y - fittedAt)^2, na.rm = TRUE)
+    if (!is.finite(sse) || sse <= 0) {
+      return(row)
+    }
 
     # the model cannot be worse than the replicates; a negative difference is
     # rounding, not evidence of a good fit
@@ -85,6 +95,7 @@ getLackOfFit <- function(object) {
     row$df1 <- df1
     row$df2 <- df2
     row$p_value <- stats::pf(statistic, df1, df2, lower.tail = FALSE)
+    row$systematic <- lackOfFit / sse
     return(row)
   })
 

@@ -10,6 +10,7 @@ calculateCurveFit(
   verbose = TRUE,
   fitEngine = "drc",
   conc = NULL,
+  fitModel = c("prefer4PL", "best"),
   ...
 )
 }
@@ -30,6 +31,13 @@ when the rows are single spectra instead of concentration
 means. A concentration may then appear several times and
 every observation enters the fit with weight one. \code{NULL}
 (default) takes the rownames as the concentrations.}
+
+\item{fitModel}{Character, how the curve family is chosen for the engine
+\code{drc}. \code{"prefer4PL"} (default) takes the four parameter
+curve whenever it fits and falls back to five parameters
+only when it does not; \code{"best"} fits both families and lets
+AIC decide, so a curve that a four parameter model only
+roughly describes becomes a five parameter curve.}
 
 \item{...}{Additional arguments passed to the fit engine.}
 }
