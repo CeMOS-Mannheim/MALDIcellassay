@@ -70,10 +70,41 @@ fitFeatureModel <- function(object, mzIdx, model = c("4PL", "5PL")) {
 #' @export
 setFeatureModel <- function(object, mzIdx, model = c("4PL", "5PL")) {
   model <- match.arg(model)
-  fitted <- fitFeatureModel(object, mzIdx, model)
+  mzIdx <- as.integer(mzIdx)
 
   fits <- getCurveFits(object)
-  fits[[as.integer(mzIdx)]]$model <- fitted$model
+  if (is.na(mzIdx) || mzIdx < 1L || mzIdx > length(fits)) {
+    stop("mzIdx must be between 1 and ", length(fits), ".\n", call. = FALSE)
+  }
+
+  current <- fits[[mzIdx]]$model
+  kindOf <- function(fit) {
+    if (!inherits(fit, "drc")) {
+      return(NA_character_)
+    }
+    npar <- .fitParameters(fit)$npar
+    if (is.finite(npar) && npar >= 5) "5PL" else "4PL"
+  }
+
+  if (identical(kindOf(current), model)) {
+    return(object)
+  }
+
+  # the other family was fitted with this feature, so switching only swaps them -
+  # no curve is computed again
+  alternative <- attr(current, "alternative", exact = TRUE)
+  if (inherits(alternative, "drc") && identical(kindOf(alternative), model)) {
+    attr(current, "alternative") <- NULL
+    attr(alternative, "alternative") <- current
+    fits[[mzIdx]]$model <- alternative
+    slot(object, "fits") <- fits
+    return(object)
+  }
+
+  # not there (an older result, or the fit of that family failed): fit it now
+  fitted <- fitFeatureModel(object, mzIdx, model)
+  attr(current, "alternative") <- NULL
+  fits[[mzIdx]]$model <- fitted$model
   slot(object, "fits") <- fits
   object
 }

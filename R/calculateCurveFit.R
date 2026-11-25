@@ -222,24 +222,37 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
     fit <- .fitDrcFromMeans(concLog, resp, ...)
   }
 
-  if (identical(fitModel, "best")) {
-    # a curve that a four parameter model describes only roughly is a five
-    # parameter curve: let AIC decide, it pays for the fifth parameter
-    richer <- tryCatch(.fitDrc(concLog, resp, npars = 5, ...),
-                       error = function(cond) NULL)
-    if (!is.null(richer) && !.fitConverged(richer)) {
-      richer <- NULL
+  # both families are fitted, whatever the user asked to see first: the choice in
+  # the table is per feature, and it should be a click, not a fit
+  richer <- tryCatch(.fitDrc(concLog, resp, npars = 5, ...),
+                     error = function(cond) NULL)
+  if (!is.null(richer) && !.fitConverged(richer)) {
+    richer <- NULL
+  }
+
+  if (!is.null(richer) && !is.null(fit)) {
+    criteria <- c(stats::AIC(fit), stats::AIC(richer))
+    takesFive <- is.finite(criteria[2L]) && criteria[2L] < criteria[1L]
+    # "prefer4PL" shows four parameters unless AIC says five describe the curve
+    # much better; "best" always takes the winner
+    if (identical(fitModel, "best")) {
+      chosen <- if (takesFive) richer else fit
+      other <- if (takesFive) fit else richer
+    } else {
+      chosen <- if (takesFive && !is.finite(criteria[1L])) richer else fit
+      other <- if (identical(chosen, fit)) richer else fit
     }
-    if (!is.null(richer)) {
-      if (is.null(fit)) {
-        fit <- richer
-      } else {
-        criteria <- c(stats::AIC(fit), stats::AIC(richer))
-        if (is.finite(criteria[2L]) && criteria[2L] < criteria[1L]) {
-          fit <- richer
-        }
-      }
-    }
+  } else if (is.null(fit)) {
+    chosen <- richer
+    other <- NULL
+  } else {
+    chosen <- fit
+    other <- NULL
+  }
+  if (!is.null(chosen)) {
+    fit <- chosen
+  } else if (is.null(fit)) {
+    fit <- other
   }
 
   if (is.null(fit)) {
@@ -256,7 +269,15 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
   }
 
   # only now, once the model is chosen: AIC() needs the estimation method
-  .stripDrcFit(fit, npars = .fitParameters(fit)$npar)
+  kept <- .stripDrcFit(fit, npars = .fitParameters(fit)$npar)
+  if (!is.null(other)) {
+    # the other family stays with the feature: the table offers it, and switching
+    # to it must not need another fit
+    kept_other <- tryCatch(.stripDrcFit(other, npars = .fitParameters(other)$npar),
+                           error = function(cond) NULL)
+    attr(kept, "alternative") <- kept_other
+  }
+  kept
 }
 
 #' The same curve, started from the concentration means
