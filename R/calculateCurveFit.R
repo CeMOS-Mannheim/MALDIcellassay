@@ -231,7 +231,11 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
     candidates[["5PL"]] <- five
   }
   hook <- attempt(5, family = "BC.5")
-  if (!is.null(hook) && .hookPlausible(hook, concLog)) {
+  # a biphasic curve is offered even when the hook looks like an artefact: the
+  # user may know better than the guard, and the numbers show what it looks like.
+  # Only the automatic choice is protected.
+  hookPlausible <- !is.null(hook) && .hookPlausible(hook, concLog)
+  if (!is.null(hook)) {
     candidates[["BC"]] <- hook
   }
 
@@ -246,7 +250,11 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
   aic <- vapply(candidates, function(fit) {
     tryCatch(stats::AIC(fit), error = function(cond) NA_real_)
   }, numeric(1))
-  best <- names(aic)[which.min(aic)]
+
+  # the automatic choice does not take a hook that is not plausible: a curve that
+  # turns at the edge of the measured range describes noise, not a biphasic effect
+  comparable <- if (hookPlausible) aic else aic[setdiff(names(aic), "BC")]
+  best <- if (length(comparable) > 0L) names(comparable)[which.min(comparable)] else names(aic)[which.min(aic)]
 
   chosen <- switch(
     fitModel,
