@@ -47,7 +47,7 @@
 #' @examples
 #' data(Blank2022res)
 #' head(getLackOfFit(Blank2022res))
-getLackOfFit <- function(object) {
+getLackOfFit <- function(object, idx = NULL) {
   stopIfNotIsMALDIassay(object)
 
   fits <- getCurveFits(object)
@@ -57,7 +57,10 @@ getLackOfFit <- function(object) {
                   systematic_error = numeric(0)))
   }
 
-  rows <- lapply(seq_along(fits), function(i) {
+  # one feature is enough when only its curve changed
+  which <- if (is.null(idx)) seq_along(fits) else as.integer(idx)
+
+  rows <- lapply(which, function(i) {
     model <- fits[[i]]$model
     row <- data.frame(mzIdx = i, mz = as.numeric(names(fits)[i]),
                       F = NA_real_, df1 = NA_real_, df2 = NA_real_,

@@ -36,7 +36,7 @@
 #' # needs an assay fitted with fitCurve(fitEngine = "drc")
 #' getConfidenceIntervals(Blank2022res)
 #' }
-getConfidenceIntervals <- function(object, level = 0.95) {
+getConfidenceIntervals <- function(object, level = 0.95, idx = NULL) {
   stopIfNotIsMALDIassay(object)
   if (!is.numeric(level) || length(level) != 1L || is.na(level) ||
       level <= 0 || level >= 1) {
@@ -65,7 +65,11 @@ getConfidenceIntervals <- function(object, level = 0.95) {
     ))
   }
 
-  rows <- lapply(seq_along(fits), function(i) {
+  # a caller that needs one feature only says so: updating the interval of a
+  # single curve is what a per-feature model change has to do
+  which <- if (is.null(idx)) seq_along(fits) else as.integer(idx)
+
+  rows <- lapply(which, function(i) {
     model <- fits[[i]]$model
     row <- data.frame(mzIdx = i, mz = as.numeric(names(fits)[i]),
                       pEC50 = NA_real_, pEC50_low = NA_real_,
