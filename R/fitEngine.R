@@ -195,6 +195,10 @@
 #' goodness of fit are unchanged.
 #' @noRd
 .stripDrcFit <- function(fit, npars) {
+  # the AIC needs the estimation method, so it is taken before it goes: it tells
+  # the user how close the two models were for a feature
+  aic <- tryCatch(stats::AIC(fit), error = function(cond) NA_real_)
+
   # the call of drm() carries the data and the environment it was evaluated in -
   # several megabytes per fit
   fit$call <- NULL
@@ -205,6 +209,7 @@
   fit$estMethod <- NULL
   fit$pfFct <- NULL
   fit$pmFct <- NULL
+  attr(fit, "aic") <- aic
   fit
 }
 

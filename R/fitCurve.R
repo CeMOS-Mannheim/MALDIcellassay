@@ -72,7 +72,7 @@ fitCurve <- function(spec,
                      SinglePointRecal = TRUE,
                      verbose = TRUE,
                      fitEngine = c("drc", "nplr"),
-                     fitModel = c("prefer4PL", "best")) {
+                     fitModel = c("prefer4PL", "best", "4PL", "5PL")) {
 
   ##### match & evaluate arguments ####
   normMeth <- match.arg(normMeth)
@@ -228,3 +228,4 @@ fitCurve <- function(spec,
 
   return(res_class)
 }
+

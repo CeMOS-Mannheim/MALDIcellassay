@@ -1,0 +1,79 @@
+# One feature with the other model ----------------------------------------------
+#
+# The model is chosen per feature when the curves are fitted: four parameters
+# first, five when AIC says they describe more (or the four parameter fit fails).
+# Which one it was is a property of each curve, and the user may disagree with it
+# for a single feature - the curve of the other model can be fitted from the data
+# that are already in the result, so it costs one fit, not a new run.
+#
+# What changes with the model: the coefficients, the curve, the interval of the
+# effect concentration, the goodness of fit and the AIC. What does not: everything
+# that comes from the intensities (SSMD, V', Z', CRS).
+
+#' Fit one feature with a given model
+#'
+#' @details
+#' Takes the single spectrum intensities of one feature from the result and fits
+#' the requested model to them. One feature takes a few ten milliseconds, because
+#' the data are already there.
+#'
+#' @param object A `MALDIassay`.
+#' @param mzIdx Numeric, the index of the feature in the result.
+#' @param model Character, `"4PL"` or `"5PL"`.
+#'
+#' @return
+#' For `fitFeatureModel()` a list with the fitted model (`model`), its `aic`,
+#' `R2`, `pIC50` and `npar`; for `setFeatureModel()` the assay with that fit
+#' replaced.
+#'
+#' @name fitFeatureModel
+NULL
+
+#' @rdname fitFeatureModel
+#' @export
+fitFeatureModel <- function(object, mzIdx, model = c("4PL", "5PL")) {
+  model <- match.arg(model)
+  stopIfNotIsMALDIassay(object)
+
+  fits <- getCurveFits(object)
+  mzIdx <- as.integer(mzIdx)
+  if (is.na(mzIdx) || mzIdx < 1L || mzIdx > length(fits)) {
+    stop("mzIdx must be between 1 and ", length(fits), ".\n", call. = FALSE)
+  }
+
+  mat <- singleSpectraMatrix(getSinglePeaks(object))
+  conc <- attr(mat, "conc")
+  if (is.null(conc) || length(conc) != nrow(mat)) {
+    stop("The concentrations of the result do not match its intensities.\n",
+         call. = FALSE)
+  }
+
+  fitted <- calculateCurveFit(
+    intmat = mat[, mzIdx, drop = FALSE],
+    idx = 1L,
+    verbose = FALSE,
+    fitEngine = "drc",
+    fitModel = model,
+    conc = conc
+  )[[1L]]$model
+
+  list(
+    model = fitted,
+    aic = attr(fitted, "aic"),
+    R2 = .fitGoodness(fitted),
+    pIC50 = .getEstimates(fitted, 0.5),
+    npar = .fitParameters(fitted)$npar
+  )
+}
+
+#' @rdname fitFeatureModel
+#' @export
+setFeatureModel <- function(object, mzIdx, model = c("4PL", "5PL")) {
+  model <- match.arg(model)
+  fitted <- fitFeatureModel(object, mzIdx, model)
+
+  fits <- getCurveFits(object)
+  fits[[as.integer(mzIdx)]]$model <- fitted$model
+  slot(object, "fits") <- fits
+  object
+}

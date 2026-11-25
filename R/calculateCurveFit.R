@@ -45,7 +45,8 @@
 #' # for faster runtime we let it run on 5 peaks only
 #' fits <- calculateCurveFit(Blank2022intmat, idx = 1:5)
 calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
-                              conc = NULL, fitModel = c("prefer4PL", "best"),
+                              conc = NULL,
+                              fitModel = c("prefer4PL", "best", "4PL", "5PL"),
                               progress = NULL, ...) {
   if (is.null(conc)) {
     if (length(rownames(intmat)) == 0) {
@@ -57,6 +58,7 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
     stop("conc must give one concentration for every row of intmat.\n")
   }
   fitEngine <- .requireFitEngine(fitEngine)
+  fitModel <- match.arg(fitModel, c("prefer4PL", "best", "4PL", "5PL"))
 
   current_res <- vector("list", length = length(idx))
   names(current_res) <- colnames(intmat[, idx])
@@ -197,8 +199,19 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
 #' fitted.
 #' @noRd
 .fitCurveDrc <- function(concLog, resp, mz = NA, verbose = TRUE,
-                         fitModel = c("prefer4PL", "best"), ...) {
+                         fitModel = c("prefer4PL", "best", "4PL", "5PL"), ...) {
   fitModel <- match.arg(fitModel)
+
+  # a caller can ask for one model by name, which is how a single feature is
+  # fitted again when the user picks the other model for it
+  if (identical(fitModel, "5PL")) {
+    fit <- tryCatch(.fitDrc(concLog, resp, npars = 5, ...), error = function(cond) NULL)
+    if (!is.null(fit) && .fitConverged(fit)) {
+      return(.stripDrcFit(fit, npars = 5))
+    }
+    warning("m/z ", mz, " cannot be described by five parameters, using four.\n")
+    fitModel <- "4PL"
+  }
 
   fit <- tryCatch(.fitDrc(concLog, resp, npars = 4, ...), error = function(cond) NULL)
   if (!is.null(fit) && !.fitConverged(fit)) {
@@ -243,7 +256,7 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
   }
 
   # only now, once the model is chosen: AIC() needs the estimation method
-  return(.stripDrcFit(fit, npars = .fitParameters(fit)$npar))
+  .stripDrcFit(fit, npars = .fitParameters(fit)$npar)
 }
 
 #' The same curve, started from the concentration means
