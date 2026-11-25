@@ -38,7 +38,16 @@ getFitModel <- function(object) {
       npar <- NA_real_
     } else if (inherits(model, "drc")) {
       npar <- .fitParameters(model)$npar
-      kind <- if (is.finite(npar) && npar >= 5) "5PL" else "4PL"
+      family <- .drcFamilyName(model)
+      kind <- if (is.na(family)) {
+        if (is.finite(npar) && npar >= 5) "5PL" else "4PL"
+      } else if (startsWith(family, "BC")) {
+        "BC"
+      } else if (is.finite(npar) && npar >= 5) {
+        "5PL"
+      } else {
+        "4PL"
+      }
     } else if (inherits(model, "nplr")) {
       npar <- .fitParameters(model)$npar
       kind <- "nplr"

@@ -46,7 +46,7 @@
 #' fits <- calculateCurveFit(Blank2022intmat, idx = 1:5)
 calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
                               conc = NULL,
-                              fitModel = c("prefer4PL", "best", "4PL", "5PL"),
+                              fitModel = c("prefer4PL", "best", "4PL", "5PL", "BC"),
                               progress = NULL, ...) {
   if (is.null(conc)) {
     if (length(rownames(intmat)) == 0) {
@@ -58,7 +58,7 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
     stop("conc must give one concentration for every row of intmat.\n")
   }
   fitEngine <- .requireFitEngine(fitEngine)
-  fitModel <- match.arg(fitModel, c("prefer4PL", "best", "4PL", "5PL"))
+  fitModel <- match.arg(fitModel, c("prefer4PL", "best", "4PL", "5PL", "BC"))
 
   current_res <- vector("list", length = length(idx))
   names(current_res) <- colnames(intmat[, idx])
@@ -199,83 +199,69 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
 #' fitted.
 #' @noRd
 .fitCurveDrc <- function(concLog, resp, mz = NA, verbose = TRUE,
-                         fitModel = c("prefer4PL", "best", "4PL", "5PL"), ...) {
+                         fitModel = c("prefer4PL", "best", "4PL", "5PL", "BC", "hook"),
+                         ...) {
   fitModel <- match.arg(fitModel)
-
-  # a caller can ask for one model by name, which is how a single feature is
-  # fitted again when the user picks the other model for it
-  if (identical(fitModel, "5PL")) {
-    fit <- tryCatch(.fitDrc(concLog, resp, npars = 5, ...), error = function(cond) NULL)
-    if (!is.null(fit) && .fitConverged(fit)) {
-      return(.stripDrcFit(fit, npars = 5))
-    }
-    warning("m/z ", mz, " cannot be described by five parameters, using four.\n")
-    fitModel <- "4PL"
+  if (identical(fitModel, "hook")) {
+    fitModel <- "BC"
   }
 
-  fit <- tryCatch(.fitDrc(concLog, resp, npars = 4, ...), error = function(cond) NULL)
-  if (!is.null(fit) && !.fitConverged(fit)) {
-    fit <- NULL
-  }
-
-  if (is.null(fit)) {
-    fit <- .fitDrcFromMeans(concLog, resp, ...)
-  }
-
-  # both families are fitted, whatever the user asked to see first: the choice in
-  # the table is per feature, and it should be a click, not a fit
-  richer <- tryCatch(.fitDrc(concLog, resp, npars = 5, ...),
-                     error = function(cond) NULL)
-  if (!is.null(richer) && !.fitConverged(richer)) {
-    richer <- NULL
-  }
-
-  if (!is.null(richer) && !is.null(fit)) {
-    criteria <- c(stats::AIC(fit), stats::AIC(richer))
-    takesFive <- is.finite(criteria[2L]) && criteria[2L] < criteria[1L]
-    # "prefer4PL" shows four parameters unless AIC says five describe the curve
-    # much better; "best" always takes the winner
-    if (identical(fitModel, "best")) {
-      chosen <- if (takesFive) richer else fit
-      other <- if (takesFive) fit else richer
-    } else {
-      chosen <- if (takesFive && !is.finite(criteria[1L])) richer else fit
-      other <- if (identical(chosen, fit)) richer else fit
-    }
-  } else if (is.null(fit)) {
-    chosen <- richer
-    other <- NULL
-  } else {
-    chosen <- fit
-    other <- NULL
-  }
-  if (!is.null(chosen)) {
-    fit <- chosen
-  } else if (is.null(fit)) {
-    fit <- other
-  }
-
-  if (is.null(fit)) {
-    warning("m/z ", mz, " failed. Re-trying with 5 parameters.\n")
-    fit <- tryCatch(.fitDrc(concLog, resp, npars = 5, ...), error = function(cond) NULL)
+  # one attempt per family; a failed or not converged fit is simply not a
+  # candidate
+  attempt <- function(npars, family = NULL) {
+    fit <- tryCatch(.fitDrc(concLog, resp, npars = npars, family = family, ...),
+                    error = function(cond) NULL)
     if (!is.null(fit) && !.fitConverged(fit)) {
       fit <- NULL
     }
+    fit
   }
 
-  if (is.null(fit)) {
-    warning("m/z ", mz, " failed again. Forcing flat line.\n")
+  candidates <- list()
+  four <- attempt(4)
+  if (is.null(four)) {
+    # very noisy spectra: the means give drc a starting point the data supports
+    four <- tryCatch(.fitDrcFromMeans(concLog, resp, ...), error = function(cond) NULL)
+  }
+  if (!is.null(four)) {
+    candidates[["4PL"]] <- four
+  }
+  five <- attempt(5)
+  if (!is.null(five)) {
+    candidates[["5PL"]] <- five
+  }
+  hook <- attempt(5, family = "BC.5")
+  if (!is.null(hook) && .hookPlausible(hook, concLog)) {
+    candidates[["BC"]] <- hook
+  }
+
+  if (length(candidates) == 0L) {
+    warning("m/z ", mz, " failed. Forcing flat line.\n")
     return(.fitNoFit(concLog, resp))
   }
 
-  # only now, once the model is chosen: AIC() needs the estimation method
-  kept <- .stripDrcFit(fit, npars = .fitParameters(fit)$npar)
-  if (!is.null(other)) {
-    # the other family stays with the feature: the table offers it, and switching
-    # to it must not need another fit
-    kept_other <- tryCatch(.stripDrcFit(other, npars = .fitParameters(other)$npar),
-                           error = function(cond) NULL)
-    attr(kept, "alternative") <- kept_other
+  # which family is shown: the one the caller asked for, otherwise the one with
+  # the lowest AIC. All fitted candidates stay with the feature, so the table can
+  # offer them and switching needs no fit.
+  aic <- vapply(candidates, function(fit) {
+    tryCatch(stats::AIC(fit), error = function(cond) NA_real_)
+  }, numeric(1))
+  best <- names(aic)[which.min(aic)]
+
+  chosen <- switch(
+    fitModel,
+    `4PL` = if ("4PL" %in% names(candidates)) "4PL" else best,
+    `5PL` = if ("5PL" %in% names(candidates)) "5PL" else best,
+    BC = if ("BC" %in% names(candidates)) "BC" else best,
+    prefer4PL = if ("4PL" %in% names(candidates)) "4PL" else best,
+    best
+  )
+
+  # the AIC needs the estimation method, so it is taken before it goes
+  kept <- .stripDrcFit(candidates[[chosen]])
+  others <- candidates[setdiff(names(candidates), chosen)]
+  if (length(others) > 0L) {
+    attr(kept, "alternatives") <- lapply(others, .stripDrcFit)
   }
   kept
 }

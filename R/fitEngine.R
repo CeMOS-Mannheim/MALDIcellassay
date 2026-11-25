@@ -116,9 +116,16 @@
 #' A `drc` object. The engine is kept as the attribute `fitEngine`, the number
 #' of parameters as `npar`.
 #' @noRd
-.fitDrc <- function(concLog, resp, npars = 4, start = NULL, weights = NULL, ...) {
+.fitDrc <- function(concLog, resp, npars = 4, start = NULL, weights = NULL,
+                    family = NULL, ...) {
   data <- data.frame(x = 10^concLog, y = resp)
-  fct <- if (npars >= 5) drc::LL.5() else drc::LL.4()
+  fct <- if (!is.null(family)) {
+    .drcFamily(family)
+  } else if (npars >= 5) {
+    drc::LL.5()
+  } else {
+    drc::LL.4()
+  }
   # noMessage: drm() reports a failed optimisation as a message, which would end
   # up on the console of the app for every feature that has no curve
   args <- list(formula = y ~ x, fct = fct, data = data,
@@ -159,17 +166,54 @@
 #' kilobytes, and a result with hundreds of them stays small enough to write in a
 #' second.
 #'
-#' @param npars Numeric, 4 or 5.
+#' @param family Character, the curve family: `"LL.4"`, `"LL.5"`, `"BC.4"` or
+#'   `"BC.5"` (log-logistic, or Brain-Cousens for a biphasic curve).
 #'
 #' @return
 #' The shared `drc` curve family object.
 #' @noRd
-.drcFamily <- function(npars) {
-  key <- if (as.numeric(npars) >= 5) "LL.5" else "LL.4"
+.drcFamily <- function(family) {
+  key <- as.character(family)[1L]
+  if (!key %in% c("LL.4", "LL.5", "BC.4", "BC.5")) {
+    key <- "LL.4"
+  }
   if (is.null(.drcFamilies[[key]])) {
-    .drcFamilies[[key]] <- if (key == "LL.5") drc::LL.5() else drc::LL.4()
+    .drcFamilies[[key]] <- switch(key,
+                                  LL.4 = drc::LL.4(),
+                                  LL.5 = drc::LL.5(),
+                                  BC.4 = drc::BC.4(),
+                                  BC.5 = drc::BC.5())
   }
   .drcFamilies[[key]]
+}
+
+#' The family of a fitted curve
+#'
+#' @details
+#' The log-logistic families differ in the number of parameters, the
+#' Brain-Cousens families share a class and differ the same way. The name is
+#' derived from the family object of the fit, so it also works for a stored fit
+#' whose family was replaced by the shared one.
+#'
+#' @param model A `drc` model.
+#'
+#' @return
+#' Character, `"LL.4"`, `"LL.5"`, `"BC.4"` or `"BC.5"`; `NA` when the model has
+#' no usable family.
+#' @noRd
+.drcFamilyName <- function(model) {
+  family <- model$fct
+  if (is.null(family) || is.null(family$names)) {
+    return(NA_character_)
+  }
+  pars <- length(family$names)
+  if (inherits(family, "braincousens")) {
+    return(if (pars >= 5L) "BC.5" else "BC.4")
+  }
+  if (inherits(family, "llogistic")) {
+    return(if (pars >= 5L) "LL.5" else "LL.4")
+  }
+  NA_character_
 }
 
 # the shared family objects, one per curve family
@@ -194,10 +238,18 @@
 #' The same model without those slots; coefficients, covariance, `ED()` and the
 #' goodness of fit are unchanged.
 #' @noRd
-.stripDrcFit <- function(fit, npars) {
+.stripDrcFit <- function(fit, npars = NULL, family = NULL) {
   # the AIC needs the estimation method, so it is taken before it goes: it tells
-  # the user how close the two models were for a feature
+  # the user how close the models were for a feature
   aic <- tryCatch(stats::AIC(fit), error = function(cond) NA_real_)
+
+  # the family has to be read before it is replaced, it says which one it is
+  if (is.null(family)) {
+    family <- .drcFamilyName(fit)
+  }
+  if (is.na(family)) {
+    family <- if (!is.null(npars) && as.numeric(npars) >= 5) "LL.5" else "LL.4"
+  }
 
   # the call of drm() carries the data and the environment it was evaluated in -
   # several megabytes per fit
@@ -205,11 +257,12 @@
   fit$curve <- NULL
   # drm() builds the curve family with the data in its environment; the shared
   # one knows the same functions without the data
-  fit$fct <- .drcFamily(npars)
+  fit$fct <- .drcFamily(family)
   fit$estMethod <- NULL
   fit$pfFct <- NULL
   fit$pmFct <- NULL
   attr(fit, "aic") <- aic
+  attr(fit, "family") <- family
   fit
 }
 
@@ -304,6 +357,20 @@
   if (!is.finite(cf$b) || !is.finite(cf$e) || cf$e <= 0) {
     return(rep(NA_real_, length(x)))
   }
+
+  # a biphasic (Brain-Cousens) curve is not the same formula, so the curve comes
+  # from the family object of the fit instead of being written out here: it knows
+  # its own shape and its own parameters
+  family <- model$fct
+  if (inherits(family, "braincousens") && !is.null(family$fct)) {
+    values <- tryCatch(
+      family$fct(dose = x, parm = matrix(unname(stats::coef(model)), nrow = 1L)),
+      error = function(cond) rep(NA_real_, length(x))
+    )
+    values[!is.finite(values)] <- NA_real_
+    return(as.numeric(values))
+  }
+
   shape <- if (is.na(cf$f)) 1 else cf$f
   denominator <- (1 + exp(cf$b * (log(x) - log(cf$e))))^shape
   cf$c + (cf$d - cf$c) / denominator

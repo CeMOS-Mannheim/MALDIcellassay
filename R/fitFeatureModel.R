@@ -31,7 +31,7 @@ NULL
 
 #' @rdname fitFeatureModel
 #' @export
-fitFeatureModel <- function(object, mzIdx, model = c("4PL", "5PL")) {
+fitFeatureModel <- function(object, mzIdx, model = c("4PL", "5PL", "BC")) {
   model <- match.arg(model)
   stopIfNotIsMALDIassay(object)
 
@@ -68,7 +68,7 @@ fitFeatureModel <- function(object, mzIdx, model = c("4PL", "5PL")) {
 
 #' @rdname fitFeatureModel
 #' @export
-setFeatureModel <- function(object, mzIdx, model = c("4PL", "5PL")) {
+setFeatureModel <- function(object, mzIdx, model = c("4PL", "5PL", "BC")) {
   model <- match.arg(model)
   mzIdx <- as.integer(mzIdx)
 
@@ -79,31 +79,44 @@ setFeatureModel <- function(object, mzIdx, model = c("4PL", "5PL")) {
 
   current <- fits[[mzIdx]]$model
   kindOf <- function(fit) {
-    if (!inherits(fit, "drc")) {
+    if (inherits(fit, "maldiNoFit") || !inherits(fit, "drc")) {
       return(NA_character_)
     }
-    npar <- .fitParameters(fit)$npar
-    if (is.finite(npar) && npar >= 5) "5PL" else "4PL"
+    family <- .drcFamilyName(fit)
+    if (is.na(family)) {
+      npar <- .fitParameters(fit)$npar
+      return(if (is.finite(npar) && npar >= 5) "5PL" else "4PL")
+    }
+    if (startsWith(family, "BC")) "BC" else if (family == "LL.5") "5PL" else "4PL"
   }
 
   if (identical(kindOf(current), model)) {
     return(object)
   }
 
-  # the other family was fitted with this feature, so switching only swaps them -
-  # no curve is computed again
-  alternative <- attr(current, "alternative", exact = TRUE)
-  if (inherits(alternative, "drc") && identical(kindOf(alternative), model)) {
-    attr(current, "alternative") <- NULL
-    attr(alternative, "alternative") <- current
-    fits[[mzIdx]]$model <- alternative
+  # the other families were fitted with this feature, so switching only swaps them
+  # around - no curve is computed again
+  alternatives <- attr(current, "alternatives", exact = TRUE)
+  if (is.list(alternatives) && model %in% names(alternatives)) {
+    wanted <- alternatives[[model]]
+    remaining <- alternatives[setdiff(names(alternatives), model)]
+    remaining[[kindOf(current)]] <- {
+      previous <- current
+      attr(previous, "alternatives") <- NULL
+      previous
+    }
+    attr(wanted, "alternatives") <- NULL
+    if (length(remaining) > 0L) {
+      attr(wanted, "alternatives") <- remaining
+    }
+    fits[[mzIdx]]$model <- wanted
     slot(object, "fits") <- fits
     return(object)
   }
 
   # not there (an older result, or the fit of that family failed): fit it now
   fitted <- fitFeatureModel(object, mzIdx, model)
-  attr(current, "alternative") <- NULL
+  attr(current, "alternatives") <- NULL
   fits[[mzIdx]]$model <- fitted$model
   slot(object, "fits") <- fits
   object
