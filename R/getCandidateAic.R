@@ -52,12 +52,13 @@
 #' @examples
 #' data(Blank2022res)
 #' head(getCandidateAic(Blank2022res))
-getCandidateAic <- function(object) {
+getCandidateAic <- function(object, idx = NULL) {
   stopIfNotIsMALDIassay(object)
 
   fits <- getCurveFits(object)
+  which <- if (is.null(idx)) seq_along(fits) else as.integer(idx)
   families <- c("4PL", "5PL", "BC")
-  aic <- matrix(NA_real_, nrow = length(fits), ncol = length(families),
+  aic <- matrix(NA_real_, nrow = length(which), ncol = length(families),
                 dimnames = list(NULL, paste0("AIC_", families)))
 
   aicOf <- function(fit) {
@@ -65,26 +66,28 @@ getCandidateAic <- function(object) {
     if (is.null(value) || length(value) == 0L) NA_real_ else as.numeric(value)
   }
 
-  for (i in seq_along(fits)) {
+  row <- 0L
+  for (i in which) {
+    row <- row + 1L
     model <- fits[[i]]$model
     kind <- .fitKind(model)
     if (kind %in% families) {
-      aic[i, paste0("AIC_", kind)] <- aicOf(model)
+      aic[row, paste0("AIC_", kind)] <- aicOf(model)
     }
     alternatives <- attr(model, "alternatives", exact = TRUE)
     if (is.list(alternatives)) {
       for (alternative in alternatives) {
         kind <- .fitKind(alternative)
         if (kind %in% families) {
-          aic[i, paste0("AIC_", kind)] <- aicOf(alternative)
+          aic[row, paste0("AIC_", kind)] <- aicOf(alternative)
         }
       }
     }
   }
 
   tibble::as_tibble(cbind(
-    data.frame(mzIdx = seq_along(fits),
-               mz = as.numeric(names(fits)), stringsAsFactors = FALSE),
+    data.frame(mzIdx = which,
+               mz = as.numeric(names(fits))[which], stringsAsFactors = FALSE),
     round(aic, 1)
   ))
 }
