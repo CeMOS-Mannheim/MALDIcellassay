@@ -25,7 +25,7 @@ Confidence band of the fitted curves
 The band describes how well the fitted curve itself is determined: for every
 concentration of the curve grid the response plus/minus the standard error of
 the prediction. It comes from the covariance of the fit, so only the engine
-\code{drc} reports one; \code{nplr} returns \code{NA} and says so.
+A flat line has none and is reported as \code{NA}.
 
 It is the band of the curve, not of a single measurement: it says where the
 fitted line could be, not where the next spectrum would land.

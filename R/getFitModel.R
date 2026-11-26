@@ -13,7 +13,7 @@
 #' statistics.
 #'
 #' @return
-#' A tibble with the columns `mzIdx`, `mz`, `model` (`4PL`, `5PL`, `nplr` or
+#' A tibble with the columns `mzIdx`, `mz`, `model` (`4PL`, `5PL`, `BC` or
 #' `none`) and `npar`.
 #' @export
 #'
@@ -48,9 +48,6 @@ getFitModel <- function(object) {
       } else {
         "4PL"
       }
-    } else if (inherits(model, "nplr")) {
-      npar <- .fitParameters(model)$npar
-      kind <- "nplr"
     } else {
       npar <- NA_real_
       kind <- "none"

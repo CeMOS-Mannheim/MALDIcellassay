@@ -17,12 +17,13 @@
 #' of the experiment can scatter more than this interval says.
 #'
 #' Only the engine `drc` reports a covariance of the fit, so for an assay fitted
-#' with `nplr` the function returns `NA` and says so instead of inventing an
+#' without a covariance (a flat line) the function returns `NA` and says so instead of inventing an
 #' interval.
 #'
 #' A wide interval means the fit is not well determined by the data - which is
 #' not visible in `pEC50` and `R2` alone.
 #'
+#' @param idx Numeric, the features to report (all of them by default).
 #' @return
 #' A tibble with the columns `mzIdx`, `mz`, `pEC50`, `pEC50_low`, `pEC50_high`
 #' and `level`. Empty (zero rows) when the assay has no fits.
@@ -76,7 +77,7 @@ getConfidenceIntervals <- function(object, level = 0.95, idx = NULL) {
                       pEC50_high = NA_real_, level = level)
 
     if (!inherits(model, "drc")) {
-      # nplr reports no covariance of its fit, and a flat line has no EC50
+      # a flat line has no EC50 and no covariance
       return(row)
     }
 

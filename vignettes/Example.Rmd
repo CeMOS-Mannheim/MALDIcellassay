@@ -143,13 +143,12 @@ We end up with `r dim(highVarIntmat)[2]` candidate peaks for which we want to fi
 Lets do the fitting for one exemplary signal.
 
 ```{r fit}
-concLog <- log10(unique(conc))
-    if(any(concLog == -Inf)) {
-      concLog[which(concLog == -Inf)] <- (min(concLog[which(!concLog == -Inf)])-1)
-    }
-resp <- nplr::convertToProp(y = intmat[,10])
-model <- nplr::nplr(x = concLog, y = resp, useLog = FALSE, npars = 4)
-title <- paste0("m/z =", round(as.numeric(colnames(intmat)[12]), 2))
+# the curve of the most variable of these signals. This is what fitCurve() does
+# for every peak - the four parameter log-logistic curve, fitted by drc
+best <- which.max(apply(intmat, 2, var))
+curveData <- data.frame(conc = sort(unique(conc)), intensity = intmat[, best])
+model <- drc::drm(intensity ~ conc, data = curveData, fct = drc::LL.4())
+title <- paste0("m/z = ", round(as.numeric(colnames(intmat)[best]), 2))
 plot(model, main = title)
 ```
 

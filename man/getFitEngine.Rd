@@ -10,8 +10,8 @@ getFitEngine(object)
 \item{object}{Object of class MALDIassay}
 }
 \value{
-Character, \code{nplr} or \code{drc}. Assays created before the engine was recorded
-were fitted with \code{nplr}.
+Character, \code{drc}. Before the engine was recorded the package fitted with
+\code{nplr}, which is gone; such an assay has to be fitted again.
 }
 \description{
 Get the engine the dose-response curves were fitted with

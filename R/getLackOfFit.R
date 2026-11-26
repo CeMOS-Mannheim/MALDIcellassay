@@ -35,6 +35,7 @@
 #' The test needs replicates per concentration. Without them there is no pure
 #' error and the function returns `NA`.
 #'
+#' @param idx Numeric, the features to test (all of them by default).
 #' @return
 #' A tibble with the columns `mzIdx`, `mz`, `F`, `df1`, `df2`, `p_value` and
 #' `systematic_error` (the share of the total variance that is systematic error

@@ -1,46 +1,43 @@
 # The fit engine --------------------------------------------------------------
 #
-# Dose-response curves are fitted with one of two engines. `drc` is the default;
-# `nplr` is the engine the package used before, and the one the published
-# results of the package were produced with. Both describe the same family of
-# curves, so the rest of the package talks to the model through the accessors in
-# this file instead of calling `nplr` directly.
+# Dose-response curves are fitted with drc. The package used nplr before and
+# kept it for the published results; it is gone - drc is maintained, reports the
+# covariance of its fits and covers the same family of curves.
 #
-# The two parameterisations, with x as the concentration, u = log10(x / EC50)
-# and the asymptotes bottom < top:
+# With x as the concentration, u = log10(x / EC50) and the asymptotes
+# bottom < top:
 #
-#   nplr:  bottom + (top - bottom) / (1 + 10^( scal * u))^s   (s = 1 for 4 params)
 #   drc:   c + (d - c) / (1 + exp(b * log(x / e)))^f          (f = 1 for LL.4)
 #
-# exp(b * log(x / e)) equals (x / e)^b, and (x / e)^b = 10^(b * u), so the two
-# are the same curve with
+# which is the same curve as the one nplr described, with
 #
 #   b = -scal,  c = bottom,  d = top,  e = EC50 = 10^xmid,  f = s
 #
-# Neither engine needs the other: `drc` works on the concentrations themselves
-# and brings its own method for the start values (the `ssfct` of the curve
-# family, used by `drm()` when no start is given), `nplr` works on their log10.
-# `drc` rescales the dose internally, so the concentrations are passed as they
-# are.
-#
 # The reported EC50 is the concentration at the middle between the two
-# asymptotes, which is what both engines express with their parameters and what
-# `drc::ED(50, type = "relative")` computes; see `.fitEstimate()`.
+# asymptotes, which is what `drc::ED(50, type = "relative")` computes; see
+# `.fitEstimate()`.
 
-.fitEngines <- c("drc", "nplr")
+.fitEngines <- c("drc")
 
 #' Normalise the name of a fit engine
 #'
 #' @param fitEngine Character, name of the engine.
 #'
 #' @return
-#' Character, one of `nplr` or `drc`.
+#' Character, `drc`.
 #' @noRd
 .matchFitEngine <- function(fitEngine) {
   if (is.null(fitEngine) || length(fitEngine) == 0L || is.na(fitEngine[[1L]])) {
     return(.fitEngines[[1L]])
   }
-  match.arg(tolower(as.character(fitEngine[[1L]])), .fitEngines)
+  value <- tolower(as.character(fitEngine[[1L]]))
+  # a settings file or a script from before the removal still says nplr
+  if (identical(value, "nplr")) {
+    warning("The fit engine \"nplr\" was removed; the curves are fitted with \"drc\".",
+            call. = FALSE)
+    return("drc")
+  }
+  match.arg(value, .fitEngines)
 }
 
 #' Check that the package of a fit engine is available
@@ -52,9 +49,9 @@
 #' @noRd
 .requireFitEngine <- function(fitEngine) {
   fitEngine <- .matchFitEngine(fitEngine)
-  if (fitEngine == "drc" && !requireNamespace("drc", quietly = TRUE)) {
-    stop("The fit engine \"drc\" needs the package drc. ",
-         "Install it with install.packages(\"drc\") or use fitEngine = \"nplr\".\n",
+  if (!requireNamespace("drc", quietly = TRUE)) {
+    stop("The fit engine needs the package drc. ",
+         "Install it with install.packages(\"drc\").\n",
          call. = FALSE)
   }
   return(fitEngine)
@@ -62,39 +59,21 @@
 
 #' The engine a model was fitted with
 #'
-#' @param model A model as returned by `.fitNplr()` or `.fitDrc()`.
+#' @param model A model as returned by `.fitDrc()`.
 #'
 #' @return
-#' Character, `nplr` or `drc`.
+#' Character, `drc`.
 #' @noRd
 .fitEngineOf <- function(model) {
   engine <- attr(model, "fitEngine", exact = TRUE)
   if (!is.null(engine)) {
     return(engine)
   }
-  if (inherits(model, "drc")) {
-    return("drc")
-  }
-  return("nplr")
+  "drc"
 }
 
 # the fits themselves ----------------------------------------------------------
 
-#' Fit one curve with nplr
-#'
-#' @param concLog Numeric vector, log10 concentrations.
-#' @param resp    Numeric vector, responses.
-#' @param npars   Numeric, number of parameters.
-#' @param ...     Passed to `nplr::nplr()`.
-#'
-#' @return
-#' An `nplr` object.
-#' @noRd
-.fitNplr <- function(concLog, resp, npars = 4, ...) {
-  suppressWarnings(
-    nplr::nplr(x = concLog, y = resp, useLog = FALSE, npars = npars, silent = TRUE, ...)
-  )
-}
 
 #' Fit one curve with drc
 #'
@@ -310,22 +289,11 @@
 #'
 #' @return
 #' List with `npar`, `bottom`, `top`, `xmid`, `scal` and `s`. `xmid` is the
-#' log10 of the EC50 and `scal` the slope in log10 units, as in `nplr`.
+#' log10 of the EC50 and `scal` the slope in log10 units.
 #' @noRd
 .fitParameters <- function(model) {
   if (inherits(model, "maldiNoFit")) {
     return(model[c("npar", "bottom", "top", "xmid", "scal", "s")])
-  }
-  if (inherits(model, "nplr")) {
-    par <- nplr::getPar(model)
-    return(list(
-      npar = as.numeric(par$npar[[1]]),
-      bottom = unname(par$params[["bottom"]]),
-      top = unname(par$params[["top"]]),
-      xmid = unname(par$params[["xmid"]]),
-      scal = unname(par$params[["scal"]]),
-      s = if (is.null(par$params[["s"]])) NA_real_ else unname(par$params[["s"]])
-    ))
   }
 
   cf <- .drcCoefs(model)
@@ -460,7 +428,7 @@
 #' Not every feature contains a dose-response. When no curve can be fitted, the
 #' data is described by a horizontal line instead - no asymptotes, no slope, a
 #' goodness of fit of zero. The model carries no engine, so a result fitted with
-#' `drc` stays independent of `nplr`.
+#' The curve is evaluated from the coefficients.
 #'
 #' The concentration is reported as the middle of the measured range, which is
 #' where a curve would have to run to look the same on both sides of it.
@@ -497,15 +465,11 @@
 #'
 #' @return
 #' List with `gof` (1 - SSE/SST) and `wgof` (weighted numerator, plain
-#' denominator, the definition `nplr` uses).
+#' denominator).
 #' @noRd
 .fitGoodness <- function(model) {
   if (inherits(model, "maldiNoFit")) {
     return(list(gof = 0, wgof = 0))
-  }
-  if (inherits(model, "nplr")) {
-    goodness <- nplr::getGoodness(model)
-    return(list(gof = unname(goodness$gof), wgof = unname(goodness$wgof)))
   }
 
   y <- .fitData(model)$y
@@ -535,9 +499,6 @@
   if (inherits(model, "maldiNoFit")) {
     return(list(x = model$x, y = model$y))
   }
-  if (inherits(model, "nplr")) {
-    return(list(x = nplr::getX(model), y = nplr::getY(model)))
-  }
   data <- model$data
   list(x = log10(data$x), y = data$y)
 }
@@ -552,9 +513,6 @@
 .fitFittedValues <- function(model) {
   if (inherits(model, "maldiNoFit")) {
     return(model$yFit)
-  }
-  if (inherits(model, "nplr")) {
-    return(nplr::getFitValues(model))
   }
   # on the data of the model, so that values and responses are aligned even
   # when drm worked on a sorted copy of the data
@@ -573,9 +531,6 @@
     grid <- seq(min(model$x), max(model$x), length.out = 100)
     return(list(x = grid, y = rep(model$bottom, length(grid))))
   }
-  if (inherits(model, "nplr")) {
-    return(list(x = nplr::getXcurve(model), y = nplr::getYcurve(model)))
-  }
 
   data <- .fitData(model)
   grid <- 10^seq(min(data$x), max(data$x), length.out = 100)
@@ -586,11 +541,11 @@
 #'
 #' @details
 #' The effect size refers to the two asymptotes of the curve: `target = 0.5` is
-#' the concentration at the middle between them, the EC50. Both engines express
-#' that point in their parameters, and for a four parameter curve it is the
-#' inflection point - `xmid` for `nplr` and `e` for `drc`. For a five parameter
+#' the concentration at the middle between them, the EC50. A fit expresses
+#' that point in its parameters: for a four parameter curve it is the
+#' inflection point - `e` for `drc`. For a five parameter
 #' curve the inflection point is not the middle between the asymptotes, so the
-#' concentration is solved from the parameters (`nplr`) or asked of `drc::ED()`
+#' concentration is asked of `drc::ED()`
 #' with `type = "relative"`, which is the same definition.
 #'
 #' A concentration outside the measured range is **not** reported: a fit whose
@@ -607,9 +562,6 @@
 .fitEffectConcentration <- function(model, target = 0.5) {
   if (inherits(model, "maldiNoFit")) {
     return(model$xmid)
-  }
-  if (inherits(model, "nplr")) {
-    return(.nplrEffectConcentration(.fitParameters(model), target = target))
   }
 
   ed <- tryCatch(
@@ -650,34 +602,6 @@
   return(-log10Conc)
 }
 
-#' The concentration at a given level between the asymptotes of an nplr fit
-#'
-#' @details
-#' Inverts `y = bottom + (top - bottom) / (1 + 10^(scal * (xmid - x)))^s` for
-#' `x` at `y = bottom + target * (top - bottom)`. For `s = 1` (four parameters)
-#' that is exactly `xmid`.
-#'
-#' @param par    List of parameters as returned by `.fitParameters()`.
-#' @param target Numeric between 0 and 1.
-#'
-#' @return
-#' Numeric, log10 of the concentration.
-#' @noRd
-.nplrEffectConcentration <- function(par, target = 0.5) {
-  if (!is.finite(par$scal) || abs(par$scal) < 1e-8) {
-    return(NA_real_)
-  }
-  s <- if (is.na(par$s)) 1 else par$s
-  if (!is.finite(s) || s <= 0) {
-    return(NA_real_)
-  }
-  # x = xmid - log10((1 / target)^(1 / s) - 1) / scal
-  step <- (1 / target)^(1 / s) - 1
-  if (!is.finite(step) || step <= 0) {
-    return(NA_real_)
-  }
-  par$xmid - log10(step) / par$scal
-}
 
 #' Confidence interval of a positive estimate on the log scale
 #'

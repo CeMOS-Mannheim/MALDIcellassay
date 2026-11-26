@@ -11,14 +11,11 @@
 #'
 #' @return
 #' Character: `"4PL"`, `"5PL"`, `"BC"` (Brain-Cousens, a biphasic curve),
-#' `"nplr"` or `"none"`.
+#' `"none"`.
 #' @noRd
 .fitKind <- function(model) {
   if (inherits(model, "maldiNoFit")) {
     return("none")
-  }
-  if (inherits(model, "nplr")) {
-    return("nplr")
   }
   if (!inherits(model, "drc")) {
     return("none")
@@ -43,6 +40,7 @@
 #'
 #' @param object A `MALDIassay`.
 #'
+#' @param idx Numeric, the features to report (all of them by default).
 #' @return
 #' A tibble with `mzIdx`, `mz` and one column per family: `AIC_4PL`, `AIC_5PL`,
 #' `AIC_BC`.

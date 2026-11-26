@@ -4,10 +4,12 @@
 \alias{getLackOfFit}
 \title{Lack-of-fit test of the fitted curves}
 \usage{
-getLackOfFit(object)
+getLackOfFit(object, idx = NULL)
 }
 \arguments{
 \item{object}{Object of class \code{MALDIassay}}
+
+\item{idx}{Numeric, the features to test (all of them by default).}
 }
 \value{
 A tibble with the columns \code{mzIdx}, \code{mz}, \code{F}, \code{df1}, \code{df2}, \code{p_value} and

@@ -183,6 +183,7 @@ calculateSSMD <- function(res, nConc = 2) {
 #' Note, we do not need to estimate the variance for the mean of the positive and negative value.
 #' So, this function uses the top and bottom asymptote directly instead of taking the top and bottom concentrations in consideration.
 #'
+#' @param idx Numeric, the features to score (all of them by default).
 #' @return
 #' Numeric vector of V'-factors
 #' @export

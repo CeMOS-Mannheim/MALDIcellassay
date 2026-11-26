@@ -10,7 +10,8 @@ calculateCurveFit(
   verbose = TRUE,
   fitEngine = "drc",
   conc = NULL,
-  fitModel = c("prefer4PL", "best"),
+  fitModel = c("prefer4PL", "best", "4PL", "5PL", "BC"),
+  progress = NULL,
   ...
 )
 }
@@ -23,8 +24,9 @@ with rownames as the respective concentrations of the spectra.}
 
 \item{verbose}{Logical, print logs to console.}
 
-\item{fitEngine}{Character, the engine used for the fits. Either \code{drc}
-(default) or \code{nplr}. See \code{\link{fitCurve}}.}
+\item{fitEngine}{Character, the engine used for the fits. \code{drc} is the
+only one; an old \code{"nplr"} is mapped to it with a
+warning.}
 
 \item{conc}{Numeric vector, the concentration of every row of \code{intmat},
 when the rows are single spectra instead of concentration
@@ -39,6 +41,9 @@ only when it does not; \code{"best"} fits both families and lets
 AIC decide, so a curve that a four parameter model only
 roughly describes becomes a five parameter curve.}
 
+\item{progress}{Optional function called with \verb{(done, total)} after every
+fitted feature, so a caller can report how far the fitting is.}
+
 \item{...}{Additional arguments passed to the fit engine.}
 }
 \value{
@@ -48,10 +53,10 @@ List of curve fits.
 Calculate the fit for a dose-response curve
 }
 \details{
-Both engines fit the same family of curves, so the result has the same
-structure for both of them: a list with one entry per m/z value, each
-holding the model and the data it was fitted to. The model is an \code{nplr}
-object for the engine \code{nplr} and a \code{drc} object for the engine \code{drc}.
+The result has the same
+structure for every feature: a list with one entry per m/z value, each
+holding the model and the data it was fitted to. The model is a \code{drc}
+object, or a \code{maldiNoFit} when no curve can be fitted.
 
 With \code{conc} the fit uses every single spectrum (see
 \code{\link{singleSpectraMatrix}}). The start values are the ones \code{drc}

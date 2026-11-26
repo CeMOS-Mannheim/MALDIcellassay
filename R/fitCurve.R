@@ -17,12 +17,8 @@
 #' @param SinglePointRecal    Logical, perform single point recalibration to normMz
 #' @param verbose             Logical, print logs to console.
 #' @param fitEngine           Character, the engine used for the dose-response
-#'                            curves. `drc` (default) or `nplr`. Both fit the same
-#'                            family of curves; they differ in the optimiser and
-#'                            in the diagnostics they offer. See
-#'                            \code{getCurveFits()} for the model of a single
-#'                            m/z value and \code{getFitEngine()} for the engine
-#'                            an assay was fitted with.
+#'                            curves. `drc` is the only one; `nplr` was
+#'                            removed and is mapped to it with a warning.
 #' @param fitModel            Character, how the curve family is chosen for the
 #'                            engine `drc`. `"prefer4PL"` (default) takes the four
 #'                            parameter curve whenever it fits and falls back to
@@ -30,7 +26,7 @@
 #'                            fits both families and lets AIC decide. The latter
 #'                            follows the advice that a significant lack of fit
 #'                            means the family is too rigid - at the price of one
-#'                            more fit per feature. Ignored for `nplr`.
+#'                            more fit per feature.
 #'
 #' @return
 #' Object of class `MALDIassay`.
@@ -38,7 +34,7 @@
 #' @export
 #'
 #' @importFrom MALDIquant removeBaseline calibrateIntensity alignSpectra averageMassSpectra detectPeaks binPeaks intensityMatrix match.closest createMassPeaks metaData
-#' @importFrom nplr nplr convertToProp getXcurve getYcurve getFitValues getX getY getEstimates getGoodness
+
 #' @importFrom dplyr summarise mutate group_by %>% arrange left_join rename bind_rows filter pull slice_head slice_tail
 #' @importFrom tibble tibble as_tibble
 #' @importFrom tidyr gather
@@ -71,7 +67,7 @@ fitCurve <- function(spec,
                      normMeth = c("mz", "TIC", "median", "none"),
                      SinglePointRecal = TRUE,
                      verbose = TRUE,
-                     fitEngine = c("drc", "nplr"),
+                     fitEngine = "drc",
                      fitModel = c("prefer4PL", "best", "4PL", "5PL")) {
 
   ##### match & evaluate arguments ####
@@ -172,23 +168,15 @@ fitCurve <- function(spec,
                            method = varFilterMethod,
                            verbose = verbose)
 
-  if (fitEngine == "drc") {
-    # every single spectrum enters the fit, so the covariance describes the
-    # precision of a measurement and not the one of a concentration mean
-    singleMat <- singleSpectraMatrix(singlePeaks)
-    res_list <- calculateCurveFit(intmat = singleMat,
-                                  idx = fitIdx,
-                                  verbose = verbose,
-                                  fitEngine = fitEngine,
-                                  fitModel = match.arg(fitModel),
-                                  conc = attr(singleMat, "conc"))
-  } else {
-    # nplr is kept for the published results and stays on the concentration means
-    res_list <- calculateCurveFit(intmat = avg$intmat,
-                                  idx = fitIdx,
-                                  verbose = verbose,
-                                  fitEngine = fitEngine)
-  }
+  # every single spectrum enters the fit, so the covariance describes the
+  # precision of a measurement and not the one of a concentration mean
+  singleMat <- singleSpectraMatrix(singlePeaks)
+  res_list <- calculateCurveFit(intmat = singleMat,
+                                idx = fitIdx,
+                                verbose = verbose,
+                                fitEngine = fitEngine,
+                                fitModel = match.arg(fitModel),
+                                conc = attr(singleMat, "conc"))
 
   # peak statistics
   stat_df <- calculatePeakStatistics(curveFits = res_list,

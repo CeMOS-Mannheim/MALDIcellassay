@@ -1,4 +1,14 @@
-# MALDIcellassay (development version)
+# MALDIcellassay 0.5.0
+* **the `nplr` engine is gone.** `drc` is the only engine now: it is
+  maintained, reports the covariance of its fits and reaches a smaller residual
+  sum of squares on almost every feature. `fitCurve(fitEngine = "nplr")` still
+  runs but warns and uses `drc`; the dependency `nplr` is no longer imported.
+* **`Blank2022res` is refitted with `drc`** (the script that builds it is
+  unchanged and always used the default engine). The confidence intervals of
+  the effect concentration are available for it now; the pEC50 values move by
+  the usual small amount between two engines.
+
+# MALDIcellassay 0.4.47.9000
 * **the dose-response curves are now fitted with `drc` by default.** The engine
   is chosen with `fitCurve(fitEngine = )`; `"nplr"` is still available and is
   the engine the published results were produced with. `drc` fits the same

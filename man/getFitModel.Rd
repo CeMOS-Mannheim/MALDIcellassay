@@ -10,7 +10,7 @@ getFitModel(object)
 \item{object}{Object of class \code{MALDIassay}}
 }
 \value{
-A tibble with the columns \code{mzIdx}, \code{mz}, \code{model} (\verb{4PL}, \verb{5PL}, \code{nplr} or
+A tibble with the columns \code{mzIdx}, \code{mz}, \code{model} (\verb{4PL}, \verb{5PL}, \code{BC} or
 \code{none}) and \code{npar}.
 }
 \description{

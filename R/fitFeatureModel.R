@@ -117,7 +117,7 @@ setFeatureModel <- function(object, mzIdx, model = c("4PL", "5PL", "BC")) {
       attr(wanted, "alternatives") <- remaining
     }
     fits[[mzIdx]]$model <- wanted
-    slot(object, "fits") <- fits
+    methods::slot(object, "fits") <- fits
     return(object)
   }
 
@@ -125,6 +125,6 @@ setFeatureModel <- function(object, mzIdx, model = c("4PL", "5PL", "BC")) {
   fitted <- fitFeatureModel(object, mzIdx, model)
   attr(current, "alternatives") <- NULL
   fits[[mzIdx]]$model <- fitted$model
-  slot(object, "fits") <- fits
+  methods::slot(object, "fits") <- fits
   object
 }

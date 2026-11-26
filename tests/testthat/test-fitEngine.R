@@ -17,11 +17,19 @@ test_that("the default engine is drc", {
   expect_equal(getFitEngine(res), "drc")
 })
 
-test_that("the engine nplr is still available", {
+test_that("an old nplr engine is mapped to drc with a warning", {
+  skip_if_not_installed("drc")
   data("Blank2022intmat")
-  fits <- suppressWarnings(calculateCurveFit(Blank2022intmat, idx = 1:3,
-                                             verbose = FALSE, fitEngine = "nplr"))
-  expect_true(all(vapply(fits, function(x) inherits(x$model, "nplr"), logical(1))))
+
+  # a settings file or a script from before the removal still says nplr
+  expect_warning(
+    fits <- calculateCurveFit(Blank2022intmat, idx = 1:3, verbose = FALSE,
+                              fitEngine = "nplr"),
+    "was removed"
+  )
+  expect_true(all(vapply(fits, function(x) {
+    inherits(x$model, "drc") || inherits(x$model, "maldiNoFit")
+  }, logical(1))))
 })
 
 test_that("an unknown engine is rejected", {
@@ -32,53 +40,20 @@ test_that("an unknown engine is rejected", {
   )
 })
 
-test_that("drc fits the same curves as nplr", {
+test_that("the fit reports its goodness and its parameters", {
   skip_if_not_installed("drc")
   data("Blank2022intmat")
 
-  fits_nplr <- suppressWarnings(calculateCurveFit(Blank2022intmat, idx = 1:8, verbose = FALSE,
-                                                  fitEngine = "nplr"))
-  fits_drc <- suppressWarnings(calculateCurveFit(Blank2022intmat, idx = 1:8, verbose = FALSE,
-                                                 fitEngine = "drc"))
-
-  expect_true(all(vapply(fits_drc, function(x) inherits(x$model, "drc") ||
+  fits <- suppressWarnings(calculateCurveFit(Blank2022intmat, idx = 1:8,
+                                             verbose = FALSE))
+  expect_true(all(vapply(fits, function(x) inherits(x$model, "drc") ||
                            inherits(x$model, "maldiNoFit"), logical(1))))
 
-  # the same curve means the same EC50; a single shallow fit can place its
-  # midpoint away from the data (where both engines report NA), so only the
-  # features that report one for both engines are compared
-  pec50_nplr <- vapply(fits_nplr, function(x) .getEstimates(x$model, 0.5), numeric(1))
-  pec50_drc <- vapply(fits_drc, function(x) .getEstimates(x$model, 0.5), numeric(1))
-  shared <- is.finite(pec50_nplr) & is.finite(pec50_drc)
-  if (sum(shared) >= 3L) {
-    expect_lt(stats::median(abs(pec50_drc[shared] - pec50_nplr[shared])), 0.5)
-  }
-
-  # where both fits describe the data, they also agree on the concentration
-  good <- vapply(fits_nplr, function(x) .fitGoodness(x$model)$gof, numeric(1)) > 0.9 &
-    vapply(fits_drc, function(x) .fitGoodness(x$model)$gof, numeric(1)) > 0.9
-  if (any(good)) {
-    expect_lt(max(abs(pec50_drc[good] - pec50_nplr[good])), 0.5)
-  }
-
-  # the parameters of both engines describe the same curve; a single shallow
-  # fit can move its inflection point by more than that, the median cannot
-  parameters <- function(fits) {
-    lapply(fits, function(x) .fitParameters(x$model))
-  }
-  par_nplr <- parameters(fits_nplr)
-  par_drc <- parameters(fits_drc)
-  xmid_nplr <- vapply(par_nplr, `[[`, numeric(1), "xmid")
-  xmid_drc <- vapply(par_drc, `[[`, numeric(1), "xmid")
-  expect_lt(stats::median(abs(xmid_drc - xmid_nplr)), 0.5)
-
-  scal_nplr <- vapply(par_nplr, `[[`, numeric(1), "scal")
-  scal_drc <- vapply(par_drc, `[[`, numeric(1), "scal")
-  expect_lt(stats::median(abs(scal_drc - scal_nplr)), 0.5)
-
   # the statistics and the parameter table keep their shape
-  expect_equal(names(.fitGoodness(fits_drc[[1]]$model)), c("gof", "wgof"))
-  expect_true(is.numeric(.fitGoodness(fits_drc[[1]]$model)$gof))
+  expect_equal(names(.fitGoodness(fits[[1]]$model)), c("gof", "wgof"))
+  expect_true(is.numeric(.fitGoodness(fits[[1]]$model)$gof))
+  expect_true(all(c("npar", "bottom", "top", "xmid", "scal", "s") %in%
+                  names(.fitParameters(fits[[1]]$model))))
 })
 
 test_that("a lack of fit is reported, a good fit is not", {
@@ -183,11 +158,10 @@ test_that("the confidence intervals come from drc", {
   skip_if_not_installed("drc")
 
   data("Blank2022res")
-  # the example assay was fitted with nplr, which has no covariance
-  ci_nplr <- NULL
-  expect_message(ci_nplr <- getConfidenceIntervals(Blank2022res), "drc")
-  expect_equal(nrow(ci_nplr), length(getCurveFits(Blank2022res)))
-  expect_true(all(is.na(ci_nplr$pEC50)))
+  # the example assay is fitted with drc, so its intervals are available
+  ci_example <- getConfidenceIntervals(Blank2022res)
+  expect_equal(nrow(ci_example), length(getCurveFits(Blank2022res)))
+  expect_true(any(is.finite(ci_example$pEC50)))
 
   res <- suppressWarnings(
     fitCurve(spec = Blank2022spec,
@@ -212,7 +186,7 @@ test_that("the confidence intervals come from drc", {
 
   # and the width of the interval grows when the data says less
   expect_error(getConfidenceIntervals(res, level = 2), "level")
+
+
+
 })
-
-
-

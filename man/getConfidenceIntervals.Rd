@@ -4,12 +4,14 @@
 \alias{getConfidenceIntervals}
 \title{Confidence intervals of the dose-response curve fits}
 \usage{
-getConfidenceIntervals(object, level = 0.95)
+getConfidenceIntervals(object, level = 0.95, idx = NULL)
 }
 \arguments{
 \item{object}{Object of class \code{MALDIassay}}
 
 \item{level}{Numeric, the confidence level, between 0 and 1.}
+
+\item{idx}{Numeric, the features to report (all of them by default).}
 }
 \value{
 A tibble with the columns \code{mzIdx}, \code{mz}, \code{pEC50}, \code{pEC50_low}, \code{pEC50_high}
@@ -32,7 +34,7 @@ across experiments: spectra of one well share their preparation, so a repeat
 of the experiment can scatter more than this interval says.
 
 Only the engine \code{drc} reports a covariance of the fit, so for an assay fitted
-with \code{nplr} the function returns \code{NA} and says so instead of inventing an
+without a covariance (a flat line) the function returns \code{NA} and says so instead of inventing an
 interval.
 
 A wide interval means the fit is not well determined by the data - which is

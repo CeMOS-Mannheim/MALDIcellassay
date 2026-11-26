@@ -496,8 +496,8 @@ getBinTol <- function(object) {
 #' @param object Object of class MALDIassay
 #'
 #' @return
-#' Character, `nplr` or `drc`. Assays created before the engine was recorded
-#' were fitted with `nplr`.
+#' Character, `drc`. Before the engine was recorded the package fitted with
+#' `nplr`, which is gone; such an assay has to be fitted again.
 #' @export
 #' @examples
 #' # see example for `fitCurve()` to see how this data was generated
@@ -507,7 +507,7 @@ getFitEngine <- function(object) {
   stopIfNotIsMALDIassay(object)
   engine <- object@settings$fitEngine
   if (is.null(engine) || length(engine) == 0L || is.na(engine)) {
-    return("nplr")
+    return("drc")
   }
   return(as.character(engine[[1L]]))
 }

@@ -46,8 +46,6 @@ getFeatureStatistics <- function(object, idx) {
   one$model <- if (inherits(model, "drc")) {
     npar <- .fitParameters(model)$npar
     if (is.finite(npar) && npar >= 5) "5PL" else "4PL"
-  } else if (inherits(model, "nplr")) {
-    "nplr"
   } else {
     "none"
   }

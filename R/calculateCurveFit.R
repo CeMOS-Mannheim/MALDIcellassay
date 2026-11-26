@@ -5,8 +5,9 @@
 #'                  with rownames as the respective concentrations of the spectra.
 #' @param idx       Numeric vector of the mz indices to perform the fit.
 #' @param verbose   Logical, print logs to console.
-#' @param fitEngine Character, the engine used for the fits. Either `drc`
-#'                  (default) or `nplr`. See \code{\link{fitCurve}}.
+#' @param fitEngine Character, the engine used for the fits. `drc` is the
+#'                  only one; an old `"nplr"` is mapped to it with a
+#'                  warning.
 #' @param conc      Numeric vector, the concentration of every row of `intmat`,
 #'                  when the rows are single spectra instead of concentration
 #'                  means. A concentration may then appear several times and
@@ -18,13 +19,15 @@
 #'                  only when it does not; `"best"` fits both families and lets
 #'                  AIC decide, so a curve that a four parameter model only
 #'                  roughly describes becomes a five parameter curve.
+#' @param progress  Optional function called with `(done, total)` after every
+#'                  fitted feature, so a caller can report how far the fitting is.
 #' @param ...       Additional arguments passed to the fit engine.
 #'
 #' @details
-#' Both engines fit the same family of curves, so the result has the same
-#' structure for both of them: a list with one entry per m/z value, each
-#' holding the model and the data it was fitted to. The model is an `nplr`
-#' object for the engine `nplr` and a `drc` object for the engine `drc`.
+#' The result has the same
+#' structure for every feature: a list with one entry per m/z value, each
+#' holding the model and the data it was fitted to. The model is a `drc`
+#' object, or a `maldiNoFit` when no curve can be fitted.
 #'
 #' With `conc` the fit uses every single spectrum (see
 #' \code{\link{singleSpectraMatrix}}). The start values are the ones `drc`
@@ -34,7 +37,7 @@
 #' @return
 #' List of curve fits.
 #' @export
-#' @importFrom nplr nplr convertToProp
+
 #' @importFrom dplyr mutate arrange %>% .data
 #' @importFrom tibble as_tibble
 #' @importFrom stats rnorm
@@ -86,12 +89,8 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
       #convertToProp(y = df$value)
 
     mz <- round(as.numeric(colnames(intmat)[j]), 3)
-    model <- if (fitEngine == "drc") {
-      .fitCurveDrc(concLog = concLog, resp = resp, mz = mz, verbose = verbose,
-                   fitModel = fitModel, ...)
-    } else {
-      .fitCurveNplr(concLog = concLog, resp = resp, mz = mz, verbose = verbose, ...)
-    }
+    model <- .fitCurveDrc(concLog = concLog, resp = resp, mz = mz,
+                           verbose = verbose, fitModel = fitModel, ...)
 
     current_res[[j]] <- list(
       model = model,
@@ -104,86 +103,12 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
   return(res_list)
 }
 
-#' Fit one curve with nplr, with the fallbacks of the package
-#'
-#' @details
-#' A feature with a signal gets four parameters. If that fit fails, five
-#' parameters and a little noise are tried, and if there is no curve to
-#' describe at all, a flat line is returned - the same placeholder both engines
-#' use for such a feature.
-#'
-#' @param concLog Numeric vector, log10 concentrations.
-#' @param resp    Numeric vector, responses.
-#' @param mz      Numeric, m/z value, for the messages.
-#' @param verbose Logical, print logs to console.
-#' @param ...     Passed to `nplr::nplr()`.
-#'
-#' @return
-#' An `nplr` object.
-#' @noRd
-.fitCurveNplr <- function(concLog, resp, mz = NA, verbose = TRUE, ...) {
-  attempt <- function(response, npars) {
-    tryCatch(.fitNplr(concLog, response, npars = npars, ...), error = function(cond) NULL)
-  }
-
-  fit <- attempt(resp, 4)
-  if (!is.null(fit)) {
-    return(fit)
-  }
-
-  warning("m/z ", mz,
-          " failed. Re-trying with npar='all' and additional noise (mean=0, sd=1e-4).\n")
-  noise <- resp + rnorm(length(resp), mean = 0, sd = 1e-4)
-  fit <- attempt(noise, "all")
-  if (!is.null(fit)) {
-    return(fit)
-  }
-
-  warning("m/z ", mz, " failed again. Forcing flat line.\n")
-  return(.fitFlat(concLog, resp, ...))
-}
-
-#' The flat-line placeholder for a feature without a usable signal
-#'
-#' @details
-#' A flat line is a two parameter fit to noise. `nplr` does not always find one
-#' (about one draw in twenty), so several responses are tried: first a fixed
-#' sequence, so that the same input always gives the same placeholder, then
-#' noise from the random number generator.
-#'
-#' @inheritParams .fitCurveNplr
-#'
-#' @return
-#' An `nplr` object with two parameters, or an error if the data cannot be
-#' fitted at all.
-#' @noRd
-.fitFlat <- function(concLog, resp, ...) {
-  n <- length(resp)
-  deterministic <- lapply(1:3, function(k) sin(seq_len(n) * k) * 0.5)
-  deterministic <- c(deterministic, list(cos(seq_len(n) * 1.3) * 0.5))
-
-  for (noise in deterministic) {
-    fit <- tryCatch(.fitNplr(concLog, noise, npars = 2, ...), error = function(cond) NULL)
-    if (!is.null(fit)) {
-      return(fit)
-    }
-  }
-  for (attempt in seq_len(10)) {
-    fit <- tryCatch(.fitNplr(concLog, rnorm(n = n, sd = 0.5), npars = 2, ...),
-                    error = function(cond) NULL)
-    if (!is.null(fit)) {
-      return(fit)
-    }
-  }
-  stop("No curve can be fitted to this feature, not even a flat line.\n",
-       call. = FALSE)
-}
 
 #' Fit one curve with drc, with the fallbacks of the package
 #'
 #' @details
 #' Four parameters first, then five, then a flat line. The start values are the
-#' ones `drc` computes itself, so this path has no dependency on `nplr`.
+#' ones `drc` computes itself; no other engine is involved.
 #'
 #' When the first attempt fails, it is repeated once with the coefficients of a
 #' fit of the concentration means as start values. On very noisy spectra the
@@ -192,7 +117,7 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
 #' same data supports. It is a rescue, not the way in: the standard values are
 #' tried first.
 #'
-#' @inheritParams .fitCurveNplr
+#' @inheritParams .fitCurveDrc
 #'
 #' @return
 #' A `drc` object, or an object of class `maldiNoFit` when no curve can be
