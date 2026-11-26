@@ -57,12 +57,19 @@ fitFeatureModel <- function(object, mzIdx, model = c("4PL", "5PL", "BC")) {
     conc = conc
   )[[1L]]$model
 
+  # a flat line has no coefficients, no AIC and no effect concentration; the
+  # caller still gets the model, so the table can show what came out
+  if (!inherits(fitted, "drc")) {
+    return(list(model = fitted, aic = NA_real_, R2 = NA_real_,
+                pIC50 = NA_real_, npar = NA_real_))
+  }
+
   list(
     model = fitted,
     aic = attr(fitted, "aic"),
-    R2 = .fitGoodness(fitted),
-    pIC50 = .getEstimates(fitted, 0.5),
-    npar = .fitParameters(fitted)$npar
+    R2 = tryCatch(.fitGoodness(fitted)$gof, error = function(cond) NA_real_),
+    pIC50 = tryCatch(.getEstimates(fitted, 0.5), error = function(cond) NA_real_),
+    npar = tryCatch(.fitParameters(fitted)$npar, error = function(cond) NA_real_)
   )
 }
 
