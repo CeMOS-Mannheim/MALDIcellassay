@@ -1,3 +1,10 @@
+# MALDIcellassay 0.6.1
+
+* `calculateCurveFit()` and `fitCurve()` take an `onLog` function that receives
+  `(level, message)` for every line the fit reports, so a caller with its own
+  log file can keep the lines instead of reading them on the console. Without
+  `onLog` nothing changes: the fitting prints to the console as before.
+
 # MALDIcellassay 0.6.0
 
 * getFittingParameters() reports `bottom` and `top` as `NA` when the curve
