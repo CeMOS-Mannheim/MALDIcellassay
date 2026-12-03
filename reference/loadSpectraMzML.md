@@ -10,7 +10,8 @@ loadSpectraMzML(
   filter = NA,
   nameSpectra = TRUE,
   verbose = TRUE,
-  centroided = FALSE
+  centroided = FALSE,
+  progress = NULL
 )
 ```
 
@@ -38,6 +39,11 @@ loadSpectraMzML(
   Logical, if FALSE (default) a list of MALDIquant::MassSpectrum is
   returned, otherwise a list of MALDIquant::MassPeaks are returned.
 
+- progress:
+
+  Function called with the number of spectra read so far and the total,
+  or NULL.
+
 ## Value
 
            List of MALDIquant::MassSpectra
@@ -48,7 +54,7 @@ loadSpectraMzML(
 dataDir <- system.file("extdata", package="MALDIcellassay")
 
 loadSpectraMzML(file.path(dataDir, "Koch2024mzML"))
-#> 06:12 Loading spectra...
+#> 07:06 Loading spectra...
 #> 
 #> Progress: 100%  
 #> $`0.0001`

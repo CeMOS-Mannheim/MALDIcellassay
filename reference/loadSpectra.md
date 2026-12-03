@@ -5,7 +5,13 @@ load bruker MALDI target plate spectra
 ## Usage
 
 ``` r
-loadSpectra(Dir, filter = NA, nameSpectra = TRUE, verbose = TRUE)
+loadSpectra(
+  Dir,
+  filter = NA,
+  nameSpectra = TRUE,
+  verbose = TRUE,
+  progress = NULL
+)
 ```
 
 ## Arguments
@@ -27,6 +33,11 @@ loadSpectra(Dir, filter = NA, nameSpectra = TRUE, verbose = TRUE)
 
   Logical, print logs to the console.
 
+- progress:
+
+  Function called with the number of spectra read so far and the total,
+  or NULL.
+
 ## Value
 
 List of MALDIquant::MassSpectra
@@ -38,7 +49,7 @@ dataDir <- system.file("extdata", package="MALDIcellassay")
 unzip(file.path(dataDir, "example-raw-spectra.zip"))
 
 loadSpectra("example-raw-spectra/")
-#> 06:12 Loading spectra...
+#> 07:06 Loading spectra...
 #> 
 #> Progress: 100%  
 #> $`0.0001`

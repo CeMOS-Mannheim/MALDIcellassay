@@ -16,6 +16,8 @@
   : Calculate Chauvenet's criterion for outlier detection
 - [`calculateCurveFit()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/calculateCurveFit.md)
   : Calculate the fit for a dose-response curve
+- [`calculatePeakStatistics()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/calculatePeakStatistics.md)
+  : Calculate peak statistics
 - [`calculateSSMD()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/calculateSSMD.md)
   : Calculate strictly standardized mean difference (SSMD)
 - [`calculateVPrime()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/calculateVPrime.md)
@@ -32,6 +34,9 @@
   : Filter for high variance signals
 - [`fitCurve()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/fitCurve.md)
   : Fit dose-response curves
+- [`fitFeatureModel()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/fitFeatureModel.md)
+  [`setFeatureModel()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/fitFeatureModel.md)
+  : Fit one feature with a given model
 - [`getAllMz()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/getAllMz.md)
   : Get all mz value of an MALDIassay-object
 - [`getAppliedMzShift()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/getAppliedMzShift.md)
@@ -44,14 +49,36 @@
   : Extract average spectra
 - [`getBinTol()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/getBinTol.md)
   : Get binning tolerance
+- [`getCandidateAic()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/getCandidateAic.md)
+  : The AIC of every fitted family of a feature
 - [`getConc()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/getConc.md)
   : Extract the concentrations used in a MALDIassay
+- [`getConfidenceIntervals()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/getConfidenceIntervals.md)
+  : Confidence intervals of the dose-response curve fits
+- [`getCurveData()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/getCurveData.md)
+  : Observed data of the fitted curves
 - [`getCurveFits()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/getCurveFits.md)
   : Extract curve fits
+- [`getFeatureStatistics()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/getFeatureStatistics.md)
+  : Statistics of a single feature
+- [`getFitEngine()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/getFitEngine.md)
+  : Get the engine the dose-response curves were fitted with
+- [`getFitGoodness()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/getFitGoodness.md)
+  : Goodness of fit of the curves
+- [`getFitModel()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/getFitModel.md)
+  : The model behind every fitted curve
+- [`getFittedCurve()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/getFittedCurve.md)
+  : The fitted curves
+- [`getFittedCurveInterval()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/getFittedCurveInterval.md)
+  : Confidence band of the fitted curves
 - [`getFittingParameters()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/getFittingParameters.md)
   : Get fitting parameters
+- [`getHook()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/getHook.md)
+  : The maximum of a biphasic curve
 - [`getIntensityMatrix()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/getIntensityMatrix.md)
   : Get the intensity matrix of single spectra for all fitted curves
+- [`getLackOfFit()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/getLackOfFit.md)
+  : Lack-of-fit test of the fitted curves
 - [`getMzFromMzIdx()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/getMzFromMzIdx.md)
   : Get the mz value associated with a mzIdx
 - [`getMzShift()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/getMzShift.md)
@@ -95,5 +122,9 @@
   : Plot a peak of interest from a MALDIassay object
 - [`shiftMassAxis()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/shiftMassAxis.md)
   : Shift mass axis
+- [`singleSpectraMatrix()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/singleSpectraMatrix.md)
+  : Intensity matrix of the single spectra
+- [`stopIfNotIsMALDIassay()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/stopIfNotIsMALDIassay.md)
+  : Stop and throw an error if object is not of class MALDIassay
 - [`transformConc2Log()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/transformConc2Log.md)
   : Convert concentration to log10 and replace zero's

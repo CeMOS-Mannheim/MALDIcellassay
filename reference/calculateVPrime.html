@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">MALDIcellassay</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.47.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,7 +48,7 @@
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">calculateVPrime</span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">calculateVPrime</span><span class="op">(</span><span class="va">res</span>, idx <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -57,6 +57,10 @@
 
 <dl><dt id="arg-res">res<a class="anchor" aria-label="anchor" href="#arg-res"></a></dt>
 <dd><p>Object of class MALDIassay</p></dd>
+
+
+<dt id="arg-idx">idx<a class="anchor" aria-label="anchor" href="#arg-idx"></a></dt>
+<dd><p>Numeric, the features to score (all of them by default).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -82,18 +86,18 @@ So, this function uses the top and bottom asymptote directly instead of taking t
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">Blank2022res</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">calculateVPrime</span><span class="op">(</span><span class="va">Blank2022res</span><span class="op">)</span> </span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 406.914163450922 428.004132260612 438.890824557592 439.042346897966 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      -0.16705820       0.59861762       0.99681015       0.09886635 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 566.961527775518 676.485447847528 703.586286847746 725.549662904297 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       0.32258091       0.52759605       0.54818121       0.42672045 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 726.555208487752 727.552245980755 741.536315662242 756.548750613787 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       0.51068609       0.76295188       0.32371110      -0.11915923 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 772.540528346963  782.57644400297 783.582654272217 798.563919325163 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       0.25670312       0.90600765       0.90835642       0.59311636 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 799.567517217833 804.556260133438 810.622915627018 811.624361313474 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       0.51790518       0.83299718       0.91141686       0.90021277 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 824.581961130221 832.600992026117  835.67738341154 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       0.33031185       0.97768687       0.78933321 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 406.914179312518 428.004148122325 438.890840417409  439.04236275974 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      -1.18223480      -2.62334134       0.95548336       0.92997076 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 566.961543638002  676.48546371062 703.586302710989 725.549678767662 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      -1.29947827      -0.29819277       0.19741757      -0.01839845 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 726.555224351122 727.552261844131 741.536331525695 756.548766477324 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      -0.36865939       0.51215477      -0.92852032      -0.92725371 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 772.540544210589 782.576459866652 783.582670135904 798.563935188934 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      -0.25795061       0.24283352       0.60316789      -0.03042562 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 799.567533081609 804.556275997241 810.622931490855 811.624377177317 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      -0.12345447       0.77338091       0.82523039       0.80016134 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 824.581976994136 832.601007890076 835.677399275517 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      -0.03027584       0.71150247       0.47084481 </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

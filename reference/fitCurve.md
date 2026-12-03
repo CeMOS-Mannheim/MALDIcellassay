@@ -20,7 +20,9 @@ fitCurve(
   allowNoMatches = TRUE,
   normMeth = c("mz", "TIC", "median", "none"),
   SinglePointRecal = TRUE,
-  verbose = TRUE
+  verbose = TRUE,
+  fitEngine = "drc",
+  fitModel = c("prefer4PL", "best", "4PL", "5PL")
 )
 ```
 
@@ -95,6 +97,20 @@ fitCurve(
 
   Logical, print logs to console.
 
+- fitEngine:
+
+  Character, the engine used for the dose-response curves. `drc` is the
+  only one; `nplr` was removed and is mapped to it with a warning.
+
+- fitModel:
+
+  Character, how the curve family is chosen for the engine `drc`.
+  `"prefer4PL"` (default) takes the four parameter curve whenever it
+  fits and falls back to five parameters only when it does not; `"best"`
+  fits both families and lets AIC decide. The latter follows the advice
+  that a significant lack of fit means the family is too rigid - at the
+  price of one more fit per feature.
+
 ## Value
 
 Object of class `MALDIassay`. The most important slot is `fits` which
@@ -112,13 +128,13 @@ fitCurve(spec = Blank2022spec,
          normTol = 0.1,
          varFilterMethod = "mean") 
 #> found mz 760.585 in 32 / 32 spectra
-#> 06:12 mzshift was -0.07964664 in mean and 0.08278404  abs. max.
-#> 06:12 normalizing... 
-#> 06:12 aligning spectra... 
-#> 06:12 calculating mean spectra... 
-#> 06:12 Building intensity matrix and applying variance filter... 
+#> 07:06 mzshift was -0.07964664 in mean and 0.08278404  abs. max.
+#> 07:06 normalizing... 
+#> 07:06 aligning spectra... 
+#> 07:06 calculating mean spectra... 
+#> 07:06 Building intensity matrix and applying variance filter... 
 #>       Found 216 peaks in total.
-#> 06:12 fitting curves... 
+#> 07:06 fitting curves... 
 #>       Found 23 peaks with high variance using `mean` method.
 #> fitting 406.775 (1/23)
 #> fitting 406.914 (2/23)
@@ -143,7 +159,7 @@ fitCurve(spec = Blank2022spec,
 #> fitting 438.04 (21/23)
 #> fitting 438.891 (22/23)
 #> fitting 439.042 (23/23)
-#> 06:12 Done! 
+#> 07:06 Done! 
 #> ------MALDIassay object------
 #> 
 #> Including 8 concentrations,
@@ -159,9 +175,9 @@ fitCurve(spec = Blank2022spec,
 #> 
 #> Top5-features based on Fold-Change and R²:
 #>        mz mzIdx pEC50   R2 log2FC SSMD   V'    Z'  CRS
-#> 1 832.601    22 -0.66 0.99   4.17 4.33 0.98  0.14 75.3
-#> 2 810.623    19 -0.54 1.00   1.49 5.04 0.91  0.27 67.3
-#> 3 811.624    20 -0.58 1.00   1.59 4.67 0.90  0.22 64.9
-#> 4 804.556    18 -0.72 0.99   1.81 3.97 0.83  0.08 56.2
-#> 5 835.677    23 -0.95 0.99   1.24 3.66 0.79 -0.02 40.9
+#> 1 810.623    19 -1.00 0.98   1.59 5.04 0.83  0.27 65.7
+#> 2 811.624    20 -0.99 0.98   1.87 4.67 0.80  0.22 65.1
+#> 3 804.556    18 -1.21 0.97   2.21 3.97 0.77  0.08 59.4
+#> 4 832.601    22 -0.94 0.96   1.94 4.33 0.71  0.14 58.1
+#> 5 835.677    23 -0.87 0.94   1.19 3.66 0.47 -0.02 29.7
 ```

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">MALDIcellassay</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.47.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,8 +42,28 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="maldicellassay-development-version">MALDIcellassay (development version)<a class="anchor" aria-label="anchor" href="#maldicellassay-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.5.0" id="maldicellassay-050">MALDIcellassay 0.5.0<a class="anchor" aria-label="anchor" href="#maldicellassay-050"></a></h2>
 <ul><li>
+<strong>the <code>nplr</code> engine is gone.</strong> <code>drc</code> is the only engine now: it is maintained, reports the covariance of its fits and reaches a smaller residual sum of squares on almost every feature. <code>fitCurve(fitEngine = "nplr")</code> still runs but warns and uses <code>drc</code>; the dependency <code>nplr</code> is no longer imported.</li>
+<li>
+<strong><code>Blank2022res</code> is refitted with <code>drc</code></strong> (the script that builds it is unchanged and always used the default engine). The confidence intervals of the effect concentration are available for it now; the pEC50 values move by the usual small amount between two engines.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.4.47.9000" id="maldicellassay-04479000">MALDIcellassay 0.4.47.9000<a class="anchor" aria-label="anchor" href="#maldicellassay-04479000"></a></h2>
+<ul><li>
+<strong>the dose-response curves are now fitted with <code>drc</code> by default.</strong> The engine is chosen with <code>fitCurve(fitEngine = )</code>; <code>"nplr"</code> is still available and is the engine the published results were produced with. <code>drc</code> fits the same curves, reaches a smaller residual sum of squares on almost every feature and reports the uncertainty of the fit.</li>
+<li>
+<strong>the effect concentration (<code>pEC50</code>) is now the middle between the two asymptotes of the fitted curve</strong> - the EC50 of the model - and no longer 50 % of the range of the curve inside the measured concentrations. For a curve that reaches both asymptotes within the measured range the value does not change; for a weak feature the old value was the middle of the measured range, so it did not depend on the fit at all. <code>CRS</code>, <code>log2FC</code>, <code>R2</code> and the peaks the publication reports are unaffected (checked on the four reference datasets).</li>
+<li>
+<strong><code>pEC50</code> is only reported when the EC50 lies inside the measured concentration range.</strong> Outside it the fit extrapolates without data behind it, and the value is <code>NA</code> instead - the confidence interval follows the same rule. On the reference datasets this removes 14 % of the features for <code>nplr</code> and 41-59 % for <code>drc</code>, which are the fits whose asymptotes sit far outside the data.</li>
+<li>
+<code><a href="../reference/fitCurve.html">fitCurve()</a></code> gains the argument <code>fitEngine</code>: <code>"nplr"</code> (default) or <code>"drc"</code>. Both fit the same family of curves and express the same EC50; <code>drc</code> provides a covariance, so it is the engine that can report confidence intervals. It uses the start values <code>drc</code> computes itself and does not depend on <code>nplr</code>.</li>
+<li>new <code><a href="../reference/getFitEngine.html">getFitEngine()</a></code> returns the engine an assay was fitted with, and the engine is recorded in the settings of a <code>MALDIassay</code>.</li>
+<li>new <code><a href="../reference/getConfidenceIntervals.html">getConfidenceIntervals()</a></code> returns the confidence interval of the fitted effect concentration. Only the engine <code>drc</code> reports one; for <code>nplr</code> the function returns <code>NA</code> and says so.</li>
+<li>the accessors of the fits (<code>pEC50</code>, <code>R2</code>, fitted curve, inverse of the curve) work for both engines, so the rest of the package is independent of the engine.</li>
+<li>new <code><a href="../reference/getCurveData.html">getCurveData()</a></code>, <code><a href="../reference/getFittedCurve.html">getFittedCurve()</a></code> and <code><a href="../reference/getFitGoodness.html">getFitGoodness()</a></code> give the observed points, the fitted curve and the goodness of fit of an assay for both engines, so plotting a fit no longer needs nplr.</li>
+<li>a feature without a curve is described by a flat line instead of a two parameter fit to noise.</li>
+<li>
 <code><a href="../reference/plotPeak.html">plotPeak()</a></code> gains <code>centroided</code> and <code>showPeaks</code> arguments: centroided data are drawn as sticks instead of profile curves, and the peaks that are used for curve fitting are marked with open circles (default <code>TRUE</code>)</li>
 <li>explain acronyms in DESCRIPTION file</li>
 <li>make readme more informative</li>

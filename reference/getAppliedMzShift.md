@@ -24,5 +24,6 @@ Numeric vector of mz-shits applied to spectra
 # see example for `fitCurve()` to see how this data was generated
 data(Blank2022res)
 head(getAppliedMzShift(Blank2022res))
-#> [1] -0.0828 -0.0828 -0.0828 -0.0828 -0.0828 -0.0828
+#>           0           0           0           0        0.04        0.04 
+#> -0.08278404 -0.08278404 -0.08278404 -0.08278404 -0.08278404 -0.08278404 
 ```

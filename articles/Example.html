@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">MALDIcellassay</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.47.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -106,6 +106,11 @@ compact form as example data.</p>
 </h3>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/CeMOS-Mannheim/MALDIcellassay" class="external-link">MALDIcellassay</a></span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Attaching package: 'MALDIcellassay'</span></span>
+<span><span class="co">#&gt; The following object is masked from 'package:base':</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;     getHook</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://strimmerlab.github.io/software/maldiquant/" class="external-link">MALDIquant</a></span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; This is MALDIquant version 1.22.3</span></span>
@@ -154,7 +159,7 @@ shift/mass deviation in each spectrum.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">peaks</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">Blank2022spec</span><span class="op">)</span></span>
 <span><span class="va">mz_shift</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/getMzShift.html">getMzShift</a></span><span class="op">(</span>peaks <span class="op">=</span> <span class="va">peaks</span>, targetMz <span class="op">=</span> <span class="fl">760.585</span>, tol <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; found mz 760.585 in 32 / 32 spectra</span></span>
-<span><span class="co">#&gt; 06:12 mzshift was -0.07964664 in mean and 0.08278404  abs. max.</span></span>
+<span><span class="co">#&gt; 07:06 mzshift was -0.07964664 in mean and 0.08278404  abs. max.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mz_shift</span><span class="op">$</span><span class="va">mzshift</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     Min.  1st Qu.   Median     Mean  3rd Qu.     Max. </span></span>
 <span><span class="co">#&gt; -0.08278 -0.08278 -0.08278 -0.07965 -0.08278 -0.05768</span></span></code></pre></div>
@@ -212,13 +217,12 @@ to screen for high variant peaks.</p>
 <p>We end up with 20 candidate peaks for which we want to fit a IC50
 curve. Lets do the fitting for one exemplary signal.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">concLog</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">conc</span><span class="op">)</span><span class="op">)</span></span>
-<span>    <span class="kw">if</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="va">concLog</span> <span class="op">==</span> <span class="op">-</span><span class="cn">Inf</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>      <span class="va">concLog</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">concLog</span> <span class="op">==</span> <span class="op">-</span><span class="cn">Inf</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">concLog</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="op">!</span><span class="va">concLog</span> <span class="op">==</span> <span class="op">-</span><span class="cn">Inf</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">-</span><span class="fl">1</span><span class="op">)</span></span>
-<span>    <span class="op">}</span></span>
-<span><span class="va">resp</span> <span class="op">&lt;-</span> <span class="fu">nplr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nplr/man/convertToProp.html" class="external-link">convertToProp</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">intmat</span><span class="op">[</span>,<span class="fl">10</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">nplr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nplr/man/nplr.html" class="external-link">nplr</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">concLog</span>, y <span class="op">=</span> <span class="va">resp</span>, useLog <span class="op">=</span> <span class="cn">FALSE</span>, npars <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
-<span><span class="va">title</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"m/z ="</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">intmat</span><span class="op">)</span><span class="op">[</span><span class="fl">12</span><span class="op">]</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="co"># the curve of the most variable of these signals. This is what fitCurve() does</span></span>
+<span><span class="co"># for every peak - the four parameter log-logistic curve, fitted by drc</span></span>
+<span><span class="va">best</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">intmat</span>, <span class="fl">2</span>, <span class="va">var</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">curveData</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>conc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">conc</span><span class="op">)</span><span class="op">)</span>, intensity <span class="op">=</span> <span class="va">intmat</span><span class="op">[</span>, <span class="va">best</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">drc</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/drc/man/drm.html" class="external-link">drm</a></span><span class="op">(</span><span class="va">intensity</span> <span class="op">~</span> <span class="va">conc</span>, data <span class="op">=</span> <span class="va">curveData</span>, fct <span class="op">=</span> <span class="fu">drc</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/drc/man/LL.4.html" class="external-link">LL.4</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">title</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"m/z = "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">intmat</span><span class="op">)</span><span class="op">[</span><span class="va">best</span><span class="op">]</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">model</span>, main <span class="op">=</span> <span class="va">title</span><span class="op">)</span></span></code></pre></div>
 <p><img src="Example_files/figure-html/fit-1.png" class="r-plt" alt="" width="768"></p>
 <p>And with that we are finished! As said during the introduction we did
@@ -241,6 +245,34 @@ Baseline removal and smoothing can (if needed) be performed with
 <span>         alignTol <span class="op">=</span> <span class="fl">0</span>, </span>
 <span>         normTol <span class="op">=</span> <span class="fl">0.1</span>, </span>
 <span>         verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : </span></span>
+<span><span class="co">#&gt;   non-finite finite-difference value [1]</span></span>
+<span><span class="co">#&gt; Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : </span></span>
+<span><span class="co">#&gt;   non-finite finite-difference value [4]</span></span>
+<span><span class="co">#&gt; Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : </span></span>
+<span><span class="co">#&gt;   non-finite finite-difference value [4]</span></span>
+<span><span class="co">#&gt; Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : </span></span>
+<span><span class="co">#&gt;   non-finite finite-difference value [4]</span></span>
+<span><span class="co">#&gt; Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : </span></span>
+<span><span class="co">#&gt;   non-finite finite-difference value [1]</span></span>
+<span><span class="co">#&gt; Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : </span></span>
+<span><span class="co">#&gt;   non-finite finite-difference value [1]</span></span>
+<span><span class="co">#&gt; Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : </span></span>
+<span><span class="co">#&gt;   non-finite finite-difference value [1]</span></span>
+<span><span class="co">#&gt; Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : </span></span>
+<span><span class="co">#&gt;   non-finite finite-difference value [4]</span></span>
+<span><span class="co">#&gt; Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : </span></span>
+<span><span class="co">#&gt;   non-finite finite-difference value [4]</span></span>
+<span><span class="co">#&gt; Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : </span></span>
+<span><span class="co">#&gt;   non-finite finite-difference value [4]</span></span>
+<span><span class="co">#&gt; Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : </span></span>
+<span><span class="co">#&gt;   non-finite finite-difference value [1]</span></span>
+<span><span class="co">#&gt; Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : </span></span>
+<span><span class="co">#&gt;   non-finite finite-difference value [4]</span></span>
+<span><span class="co">#&gt; Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : </span></span>
+<span><span class="co">#&gt;   non-finite finite-difference value [4]</span></span>
+<span><span class="co">#&gt; Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : </span></span>
+<span><span class="co">#&gt;   non-finite finite-difference value [4]</span></span>
 <span></span>
 <span><span class="va">res</span></span>
 <span><span class="co">#&gt; ------MALDIassay object------</span></span>
@@ -258,11 +290,11 @@ Baseline removal and smoothing can (if needed) be performed with
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Top5-features based on Fold-Change and R²:</span></span>
 <span><span class="co">#&gt;        mz mzIdx pEC50   R2 log2FC SSMD   V'   Z'  CRS</span></span>
-<span><span class="co">#&gt; 1 620.383   111 -0.31 0.97   3.23 5.56 0.82 0.37 85.4</span></span>
-<span><span class="co">#&gt; 2 662.422   134 -0.62 0.99   3.00 4.11 0.91 0.13 72.0</span></span>
-<span><span class="co">#&gt; 3 634.398   120 -0.48 0.99   2.61 4.15 0.89 0.13 71.7</span></span>
-<span><span class="co">#&gt; 4 810.604   208 -0.62 1.00   1.79 5.03 0.92 0.27 71.4</span></span>
-<span><span class="co">#&gt; 5 811.602   209 -0.64 0.99   1.90 4.68 0.90 0.22 68.8</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 620.383   111    NA 0.94   3.58 5.56 0.80 0.37 84.5</span></span>
+<span><span class="co">#&gt; 2 810.604   208 -1.01 0.98   1.60 5.03 0.83 0.27 65.8</span></span>
+<span><span class="co">#&gt; 3 662.422   134 -1.18 0.95   3.09 4.11 0.71 0.13 65.4</span></span>
+<span><span class="co">#&gt; 4 811.602   209 -0.99 0.98   1.86 4.68 0.80 0.22 65.0</span></span>
+<span><span class="co">#&gt; 5 634.398   120 -1.04 0.93   2.77 4.15 0.64 0.13 63.5</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="screen-the-results-for-interesting-signals">Screen the results for interesting signals<a class="anchor" aria-label="anchor" href="#screen-the-results-for-interesting-signals"></a>
 </h3>
@@ -323,28 +355,34 @@ makes sense to visually check the top hits.</p>
 <span><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt; [1] MALDIquant_1.22.3          MALDIcellassay_0.4.47.9000</span></span>
+<span><span class="co">#&gt; [1] MALDIquant_1.22.3    MALDIcellassay_0.5.0</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
-<span><span class="co">#&gt;  [1] sass_0.4.10              generics_0.1.4           tidyr_1.3.2             </span></span>
-<span><span class="co">#&gt;  [4] nplr_0.1-8               digest_0.6.39            magrittr_2.0.5          </span></span>
-<span><span class="co">#&gt;  [7] evaluate_1.0.5           grid_4.6.2               RColorBrewer_1.1-3      </span></span>
-<span><span class="co">#&gt; [10] fastmap_1.2.0            jsonlite_2.0.0           purrr_1.2.2             </span></span>
-<span><span class="co">#&gt; [13] viridisLite_0.4.3        scales_1.4.0             XML_3.99-0.25           </span></span>
-<span><span class="co">#&gt; [16] textshaping_1.0.5        jquerylib_0.1.4          cli_3.6.6               </span></span>
-<span><span class="co">#&gt; [19] rlang_1.3.0              MALDIquantForeign_0.14.1 base64enc_0.1-6         </span></span>
-<span><span class="co">#&gt; [22] withr_3.0.3              cachem_1.1.0             yaml_2.3.12             </span></span>
-<span><span class="co">#&gt; [25] otel_0.3.0               tools_4.6.2              parallel_4.6.2          </span></span>
-<span><span class="co">#&gt; [28] dplyr_1.2.1              ggplot2_4.0.4            forcats_1.0.1           </span></span>
-<span><span class="co">#&gt; [31] vctrs_0.7.3              readBrukerFlexData_1.9.3 R6_2.6.1                </span></span>
-<span><span class="co">#&gt; [34] lifecycle_1.0.5          fs_2.1.0                 ragg_1.5.2              </span></span>
-<span><span class="co">#&gt; [37] pkgconfig_2.0.3          desc_1.4.3               readMzXmlData_2.8.4     </span></span>
-<span><span class="co">#&gt; [40] pkgdown_2.2.1            pillar_1.11.1            bslib_0.12.0            </span></span>
-<span><span class="co">#&gt; [43] gtable_0.3.6             glue_1.8.1               systemfonts_1.3.3       </span></span>
-<span><span class="co">#&gt; [46] xfun_0.62                tibble_3.3.1             tidyselect_1.2.1        </span></span>
-<span><span class="co">#&gt; [49] knitr_1.52               farver_2.1.2             htmltools_0.5.9         </span></span>
-<span><span class="co">#&gt; [52] labeling_0.4.3           rmarkdown_2.32           svMisc_1.4.3            </span></span>
-<span><span class="co">#&gt; [55] compiler_4.6.2           S7_0.2.2</span></span></code></pre></div>
+<span><span class="co">#&gt;  [1] gtable_0.3.6             xfun_0.63                bslib_0.12.0            </span></span>
+<span><span class="co">#&gt;  [4] ggplot2_4.0.4            readBrukerFlexData_1.9.3 lattice_0.23-1          </span></span>
+<span><span class="co">#&gt;  [7] vctrs_0.7.3              tools_4.6.2              generics_0.1.4          </span></span>
+<span><span class="co">#&gt; [10] stats4_4.6.2             parallel_4.6.2           sandwich_3.1-3          </span></span>
+<span><span class="co">#&gt; [13] tibble_3.3.1             readMzXmlData_2.8.4      drc_4.0-0               </span></span>
+<span><span class="co">#&gt; [16] pkgconfig_2.0.3          Matrix_1.7-6             RColorBrewer_1.1-3      </span></span>
+<span><span class="co">#&gt; [19] S7_1.0.0                 desc_1.4.3               lifecycle_1.0.5         </span></span>
+<span><span class="co">#&gt; [22] compiler_4.6.2           farver_2.1.2             textshaping_1.1.0       </span></span>
+<span><span class="co">#&gt; [25] codetools_0.2-20         carData_3.0-6            htmltools_0.5.9         </span></span>
+<span><span class="co">#&gt; [28] sass_0.5.0               yaml_2.3.12              Formula_1.2-6           </span></span>
+<span><span class="co">#&gt; [31] pillar_1.11.1            pkgdown_2.2.1            car_3.1-5               </span></span>
+<span><span class="co">#&gt; [34] jquerylib_0.1.4          tidyr_1.3.2              svMisc_1.4.3            </span></span>
+<span><span class="co">#&gt; [37] MASS_7.3-66              cachem_1.1.0             abind_1.4-8             </span></span>
+<span><span class="co">#&gt; [40] multcomp_1.4-32          gtools_3.9.5             tidyselect_1.2.1        </span></span>
+<span><span class="co">#&gt; [43] digest_0.6.39            mvtnorm_1.5-0            dplyr_1.2.1             </span></span>
+<span><span class="co">#&gt; [46] purrr_1.2.2              labeling_0.4.3           forcats_1.0.1           </span></span>
+<span><span class="co">#&gt; [49] splines_4.6.2            fastmap_1.2.0            grid_4.6.2              </span></span>
+<span><span class="co">#&gt; [52] cli_3.6.6                MALDIquantForeign_0.14.1 magrittr_2.0.5          </span></span>
+<span><span class="co">#&gt; [55] base64enc_0.1-6          XML_3.99-0.25            survival_3.8-12         </span></span>
+<span><span class="co">#&gt; [58] TH.data_1.1-5            withr_3.0.3              scales_1.4.0            </span></span>
+<span><span class="co">#&gt; [61] plotrix_3.8-14           rmarkdown_2.32           otel_0.3.0              </span></span>
+<span><span class="co">#&gt; [64] ragg_1.5.2               zoo_1.9-1                evaluate_1.0.5          </span></span>
+<span><span class="co">#&gt; [67] knitr_1.52               viridisLite_0.4.3        rlang_1.3.0             </span></span>
+<span><span class="co">#&gt; [70] glue_1.8.1               jsonlite_2.0.0           R6_2.6.1                </span></span>
+<span><span class="co">#&gt; [73] systemfonts_1.3.4        fs_2.1.0</span></span></code></pre></div>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

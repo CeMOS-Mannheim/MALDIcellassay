@@ -5,7 +5,16 @@ Calculate the fit for a dose-response curve
 ## Usage
 
 ``` r
-calculateCurveFit(intmat, idx, verbose = TRUE, ...)
+calculateCurveFit(
+  intmat,
+  idx,
+  verbose = TRUE,
+  fitEngine = "drc",
+  conc = NULL,
+  fitModel = c("prefer4PL", "best", "4PL", "5PL", "BC"),
+  progress = NULL,
+  ...
+)
 ```
 
 ## Arguments
@@ -24,14 +33,51 @@ calculateCurveFit(intmat, idx, verbose = TRUE, ...)
 
   Logical, print logs to console.
 
+- fitEngine:
+
+  Character, the engine used for the fits. `drc` is the only one; an old
+  `"nplr"` is mapped to it with a warning.
+
+- conc:
+
+  Numeric vector, the concentration of every row of `intmat`, when the
+  rows are single spectra instead of concentration means. A
+  concentration may then appear several times and every observation
+  enters the fit with weight one. `NULL` (default) takes the rownames as
+  the concentrations.
+
+- fitModel:
+
+  Character, how the curve family is chosen for the engine `drc`.
+  `"prefer4PL"` (default) takes the four parameter curve whenever it
+  fits and falls back to five parameters only when it does not; `"best"`
+  fits both families and lets AIC decide, so a curve that a four
+  parameter model only roughly describes becomes a five parameter curve.
+
+- progress:
+
+  Optional function called with `(done, total)` after every fitted
+  feature, so a caller can report how far the fitting is.
+
 - ...:
 
-  Additional arguments passed to
-  [`nplr::nplr()`](https://rdrr.io/pkg/nplr/man/nplr.html).
+  Additional arguments passed to the fit engine.
 
 ## Value
 
 List of curve fits.
+
+## Details
+
+The result has the same structure for every feature: a list with one
+entry per m/z value, each holding the model and the data it was fitted
+to. The model is a `drc` object, or a `maldiNoFit` when no curve can be
+fitted.
+
+With `conc` the fit uses every single spectrum (see
+[`singleSpectraMatrix`](https://cemos-mannheim.github.io/MALDIcellassay/reference/singleSpectraMatrix.md)).
+The start values are the ones `drc` computes from the data itself - the
+fit is meant to work without a preliminary step.
 
 ## Examples
 

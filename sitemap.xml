@@ -14,6 +14,7 @@
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/MALDIassay-class.html</loc></url>
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/calculateChauvenetCriterion.html</loc></url>
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/calculateCurveFit.html</loc></url>
+<url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/calculatePeakStatistics.html</loc></url>
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/calculateSSMD.html</loc></url>
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/calculateVPrime.html</loc></url>
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/calculateZPrime.html</loc></url>
@@ -22,16 +23,28 @@
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/extractSpots.html</loc></url>
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/filterVariance.html</loc></url>
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/fitCurve.html</loc></url>
+<url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/fitFeatureModel.html</loc></url>
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/getAllMz.html</loc></url>
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/getAppliedMzShift.html</loc></url>
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/getAppliedNormFactors.html</loc></url>
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/getAvgPeaks.html</loc></url>
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/getAvgSpectra.html</loc></url>
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/getBinTol.html</loc></url>
+<url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/getCandidateAic.html</loc></url>
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/getConc.html</loc></url>
+<url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/getConfidenceIntervals.html</loc></url>
+<url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/getCurveData.html</loc></url>
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/getCurveFits.html</loc></url>
+<url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/getFeatureStatistics.html</loc></url>
+<url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/getFitEngine.html</loc></url>
+<url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/getFitGoodness.html</loc></url>
+<url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/getFitModel.html</loc></url>
+<url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/getFittedCurve.html</loc></url>
+<url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/getFittedCurveInterval.html</loc></url>
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/getFittingParameters.html</loc></url>
+<url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/getHook.html</loc></url>
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/getIntensityMatrix.html</loc></url>
+<url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/getLackOfFit.html</loc></url>
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/getMzFromMzIdx.html</loc></url>
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/getMzShift.html</loc></url>
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/getNormFactors.html</loc></url>
@@ -54,6 +67,8 @@
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/plotCurves.html</loc></url>
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/plotPeak.html</loc></url>
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/shiftMassAxis.html</loc></url>
+<url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/singleSpectraMatrix.html</loc></url>
+<url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/stopIfNotIsMALDIassay.html</loc></url>
 <url><loc>https://cemos-mannheim.github.io/MALDIcellassay/reference/transformConc2Log.html</loc></url>
 </urlset>
 

@@ -28,5 +28,5 @@ numeric vector of mz values
 # see example for `fitCurve()` to see how this data was generated
 data(Blank2022res)
 head(getAllMz(Blank2022res))
-#> [1] 406.9142 428.0041 438.8908 439.0423 566.9615 676.4854
+#> [1] 406.9142 428.0041 438.8908 439.0424 566.9615 676.4855
 ```

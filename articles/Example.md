@@ -32,6 +32,11 @@ as example data.
 ``` r
 
 library(MALDIcellassay)
+#> 
+#> Attaching package: 'MALDIcellassay'
+#> The following object is masked from 'package:base':
+#> 
+#>     getHook
 library(MALDIquant)
 #> 
 #> This is MALDIquant version 1.22.3
@@ -96,7 +101,7 @@ peaks <- MALDIquant::detectPeaks(Blank2022spec, method = "SuperSmoother", SNR = 
 names(peaks) <- names(Blank2022spec)
 mz_shift <- getMzShift(peaks = peaks, targetMz = 760.585, tol = 0.1)
 #> found mz 760.585 in 32 / 32 spectra
-#> 06:12 mzshift was -0.07964664 in mean and 0.08278404  abs. max.
+#> 07:06 mzshift was -0.07964664 in mean and 0.08278404  abs. max.
 summary(mz_shift$mzshift)
 #>     Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
 #> -0.08278 -0.08278 -0.08278 -0.07965 -0.08278 -0.05768
@@ -175,13 +180,12 @@ Lets do the fitting for one exemplary signal.
 
 ``` r
 
-concLog <- log10(unique(conc))
-    if(any(concLog == -Inf)) {
-      concLog[which(concLog == -Inf)] <- (min(concLog[which(!concLog == -Inf)])-1)
-    }
-resp <- nplr::convertToProp(y = intmat[,10])
-model <- nplr::nplr(x = concLog, y = resp, useLog = FALSE, npars = 4)
-title <- paste0("m/z =", round(as.numeric(colnames(intmat)[12]), 2))
+# the curve of the most variable of these signals. This is what fitCurve() does
+# for every peak - the four parameter log-logistic curve, fitted by drc
+best <- which.max(apply(intmat, 2, var))
+curveData <- data.frame(conc = sort(unique(conc)), intensity = intmat[, best])
+model <- drc::drm(intensity ~ conc, data = curveData, fct = drc::LL.4())
+title <- paste0("m/z = ", round(as.numeric(colnames(intmat)[best]), 2))
 plot(model, main = title)
 ```
 
@@ -208,6 +212,34 @@ res <- fitCurve(spec = spec_prc,
          alignTol = 0, 
          normTol = 0.1, 
          verbose = FALSE)
+#> Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : 
+#>   non-finite finite-difference value [1]
+#> Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : 
+#>   non-finite finite-difference value [4]
+#> Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : 
+#>   non-finite finite-difference value [4]
+#> Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : 
+#>   non-finite finite-difference value [4]
+#> Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : 
+#>   non-finite finite-difference value [1]
+#> Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : 
+#>   non-finite finite-difference value [1]
+#> Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : 
+#>   non-finite finite-difference value [1]
+#> Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : 
+#>   non-finite finite-difference value [4]
+#> Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : 
+#>   non-finite finite-difference value [4]
+#> Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : 
+#>   non-finite finite-difference value [4]
+#> Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : 
+#>   non-finite finite-difference value [1]
+#> Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : 
+#>   non-finite finite-difference value [4]
+#> Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : 
+#>   non-finite finite-difference value [4]
+#> Error in optim(startVec, opfct, hessian = TRUE, method = optMethod, control = list(maxit = maxIt,  : 
+#>   non-finite finite-difference value [4]
 
 res
 #> ------MALDIassay object------
@@ -225,11 +257,11 @@ res
 #> 
 #> Top5-features based on Fold-Change and R²:
 #>        mz mzIdx pEC50   R2 log2FC SSMD   V'   Z'  CRS
-#> 1 620.383   111 -0.31 0.97   3.23 5.56 0.82 0.37 85.4
-#> 2 662.422   134 -0.62 0.99   3.00 4.11 0.91 0.13 72.0
-#> 3 634.398   120 -0.48 0.99   2.61 4.15 0.89 0.13 71.7
-#> 4 810.604   208 -0.62 1.00   1.79 5.03 0.92 0.27 71.4
-#> 5 811.602   209 -0.64 0.99   1.90 4.68 0.90 0.22 68.8
+#> 1 620.383   111    NA 0.94   3.58 5.56 0.80 0.37 84.5
+#> 2 810.604   208 -1.01 0.98   1.60 5.03 0.83 0.27 65.8
+#> 3 662.422   134 -1.18 0.95   3.09 4.11 0.71 0.13 65.4
+#> 4 811.602   209 -0.99 0.98   1.86 4.68 0.80 0.22 65.0
+#> 5 634.398   120 -1.04 0.93   2.77 4.15 0.64 0.13 63.5
 ```
 
 ### Screen the results for interesting signals
@@ -313,26 +345,32 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] MALDIquant_1.22.3          MALDIcellassay_0.4.47.9000
+#> [1] MALDIquant_1.22.3    MALDIcellassay_0.5.0
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] sass_0.4.10              generics_0.1.4           tidyr_1.3.2             
-#>  [4] nplr_0.1-8               digest_0.6.39            magrittr_2.0.5          
-#>  [7] evaluate_1.0.5           grid_4.6.2               RColorBrewer_1.1-3      
-#> [10] fastmap_1.2.0            jsonlite_2.0.0           purrr_1.2.2             
-#> [13] viridisLite_0.4.3        scales_1.4.0             XML_3.99-0.25           
-#> [16] textshaping_1.0.5        jquerylib_0.1.4          cli_3.6.6               
-#> [19] rlang_1.3.0              MALDIquantForeign_0.14.1 base64enc_0.1-6         
-#> [22] withr_3.0.3              cachem_1.1.0             yaml_2.3.12             
-#> [25] otel_0.3.0               tools_4.6.2              parallel_4.6.2          
-#> [28] dplyr_1.2.1              ggplot2_4.0.4            forcats_1.0.1           
-#> [31] vctrs_0.7.3              readBrukerFlexData_1.9.3 R6_2.6.1                
-#> [34] lifecycle_1.0.5          fs_2.1.0                 ragg_1.5.2              
-#> [37] pkgconfig_2.0.3          desc_1.4.3               readMzXmlData_2.8.4     
-#> [40] pkgdown_2.2.1            pillar_1.11.1            bslib_0.12.0            
-#> [43] gtable_0.3.6             glue_1.8.1               systemfonts_1.3.3       
-#> [46] xfun_0.62                tibble_3.3.1             tidyselect_1.2.1        
-#> [49] knitr_1.52               farver_2.1.2             htmltools_0.5.9         
-#> [52] labeling_0.4.3           rmarkdown_2.32           svMisc_1.4.3            
-#> [55] compiler_4.6.2           S7_0.2.2
+#>  [1] gtable_0.3.6             xfun_0.63                bslib_0.12.0            
+#>  [4] ggplot2_4.0.4            readBrukerFlexData_1.9.3 lattice_0.23-1          
+#>  [7] vctrs_0.7.3              tools_4.6.2              generics_0.1.4          
+#> [10] stats4_4.6.2             parallel_4.6.2           sandwich_3.1-3          
+#> [13] tibble_3.3.1             readMzXmlData_2.8.4      drc_4.0-0               
+#> [16] pkgconfig_2.0.3          Matrix_1.7-6             RColorBrewer_1.1-3      
+#> [19] S7_1.0.0                 desc_1.4.3               lifecycle_1.0.5         
+#> [22] compiler_4.6.2           farver_2.1.2             textshaping_1.1.0       
+#> [25] codetools_0.2-20         carData_3.0-6            htmltools_0.5.9         
+#> [28] sass_0.5.0               yaml_2.3.12              Formula_1.2-6           
+#> [31] pillar_1.11.1            pkgdown_2.2.1            car_3.1-5               
+#> [34] jquerylib_0.1.4          tidyr_1.3.2              svMisc_1.4.3            
+#> [37] MASS_7.3-66              cachem_1.1.0             abind_1.4-8             
+#> [40] multcomp_1.4-32          gtools_3.9.5             tidyselect_1.2.1        
+#> [43] digest_0.6.39            mvtnorm_1.5-0            dplyr_1.2.1             
+#> [46] purrr_1.2.2              labeling_0.4.3           forcats_1.0.1           
+#> [49] splines_4.6.2            fastmap_1.2.0            grid_4.6.2              
+#> [52] cli_3.6.6                MALDIquantForeign_0.14.1 magrittr_2.0.5          
+#> [55] base64enc_0.1-6          XML_3.99-0.25            survival_3.8-12         
+#> [58] TH.data_1.1-5            withr_3.0.3              scales_1.4.0            
+#> [61] plotrix_3.8-14           rmarkdown_2.32           otel_0.3.0              
+#> [64] ragg_1.5.2               zoo_1.9-1                evaluate_1.0.5          
+#> [67] knitr_1.52               viridisLite_0.4.3        rlang_1.3.0             
+#> [70] glue_1.8.1               jsonlite_2.0.0           R6_2.6.1                
+#> [73] systemfonts_1.3.4        fs_2.1.0
 ```
