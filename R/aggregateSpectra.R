@@ -161,7 +161,12 @@
     message("      Found ", dim(intmat)[2], " peaks in total.\n")
   }
   
-  rownames(intmat) <- names(avg_spec)
+  # the names come from the averaged spectra; an empty or mismatched vector
+  # would replace the row names that intensityMatrix() already set
+  avg_names <- names(avg_spec)
+  if (length(avg_names) == nrow(intmat)) {
+    rownames(intmat) <- avg_names
+  }
   
   return(list(intmat = intmat,
               avgPeaksBinned = peaksBinned,
