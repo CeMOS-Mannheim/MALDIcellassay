@@ -45,6 +45,8 @@ jobs:
         shell: Rscript {0}
 
       - uses: codecov/codecov-action@v4
+        # no report to upload when the coverage step above could not run
+        continue-on-error: true
         with:
           fail_ci_if_error: ${{ github.event_name != 'pull_request' && true || false }}
           file: ./cobertura.xml
