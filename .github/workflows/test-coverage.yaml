@@ -28,6 +28,11 @@ jobs:
           extra-packages: any::covr, any::xml2
           needs: coverage
 
+      - name: Diagnose loading the package
+        run: |
+          R CMD INSTALL --no-multiarch .
+          Rscript -e 'library(MALDIcellassay); cat("package loads fine\n")'
+
       - name: Test coverage
         run: |
           cov <- covr::package_coverage(
