@@ -54,7 +54,7 @@ loadSpectraMzML(
 dataDir <- system.file("extdata", package="MALDIcellassay")
 
 loadSpectraMzML(file.path(dataDir, "Koch2024mzML"))
-#> 10:08 Loading spectra...
+#> 10:11 Loading spectra...
 #> 
 #> Progress: 100%  
 #> $`0.0001`
