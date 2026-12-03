@@ -89,3 +89,4 @@ For any questions or further information, you can contact the maintainer:
 If you use `MALDIcellassay` in your research, please cite:
 
 Unger et al., 2021, "Label-free Cell Assays of Compound Uptake and Drug Action using MALDI-TOF Mass Spectrometry", Nature Protocols. DOI: https://doi.org/10.1038/s41596-021-00624-z.
+
