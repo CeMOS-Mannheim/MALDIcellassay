@@ -37,8 +37,8 @@ it - those do not depend on the curve.
 data(Blank2022res)
 getFeatureStatistics(Blank2022res, 1)
 #> # A tibble: 1 × 10
-#>   mzIdx    mz pEC50 pEC50_low pEC50_high    R2 systematic_error log2FC   AIC
-#>   <int> <dbl> <dbl>     <dbl>      <dbl> <dbl>            <dbl>  <dbl> <dbl>
-#> 1     1  407.    NA        NA         NA 0.194           0.0969  -9.11 -40.5
+#>   mzIdx    mz  pEC50 pEC50_low pEC50_high    R2 systematic_error log2FC   AIC
+#>   <int> <dbl>  <dbl>     <dbl>      <dbl> <dbl>            <dbl>  <dbl> <dbl>
+#> 1     1  407. -0.997        NA         NA 0.194           0.0969  -9.11 -40.5
 #> # ℹ 1 more variable: model <chr>
 ```
