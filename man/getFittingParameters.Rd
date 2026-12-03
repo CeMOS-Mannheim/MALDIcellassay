@@ -10,7 +10,12 @@ getFittingParameters(object)
 \item{object}{Object of class MALDIassay}
 }
 \value{
-tibble of fitting parameters for each fitted m/z-value
+tibble of fitting parameters for each fitted m/z-value.
+
+\code{bottom} and \code{top} are \code{NA} when the curve does not reach that asymptote
+within the measured concentrations - an asymptote outside the measured range
+is an extrapolation, not a result. \code{log2FC}, \verb{V'} and \code{CRS} are \code{NA} for such
+a feature as well.
 }
 \description{
 Get fitting parameters

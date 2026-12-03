@@ -31,6 +31,9 @@ In other words, \eqn{\sigma_f} is the standard deviation of residuals.
 
 Note, we do not need to estimate the variance for the mean of the positive and negative value.
 So, this function uses the top and bottom asymptote directly instead of taking the top and bottom concentrations in consideration.
+
+A curve that does not reach its asymptotes inside the measured concentrations
+has none: V' is NA for it, and so is the curve response score.
 }
 \examples{
 # see example for `fitCurve()` to see how this data was generated

@@ -291,6 +291,32 @@
 #' List with `npar`, `bottom`, `top`, `xmid`, `scal` and `s`. `xmid` is the
 #' log10 of the EC50 and `scal` the slope in log10 units.
 #' @noRd
+# Which of the two asymptotes the curve reaches inside the measured range.
+#
+# A four parameter logistic approaches its asymptotes at infinity: on the
+# concentrations that were measured it is only ever close to them. When it is
+# not - because the curve is still rising at the highest dose - the asymptote is
+# an extrapolation and says nothing about the data. Tolerance is a share of the
+# curve's amplitude.
+.asymptoteReached <- function(model, tolerance = 0.05) {
+  if (inherits(model, "maldiNoFit")) {
+    return(c(bottom = FALSE, top = FALSE))
+  }
+  par <- .fitParameters(model)
+  amplitude <- par$top - par$bottom
+  if (!is.finite(amplitude) || amplitude == 0) {
+    return(c(bottom = FALSE, top = FALSE))
+  }
+  data <- .fitData(model)
+  # a falling curve starts at its upper asymptote, so the two edges are
+  # compared with the two asymptotes sorted the same way
+  asym <- sort(c(par$bottom, par$top))
+  edges <- sort(c(.drcCurve(model, 10^min(data$x)),
+                   .drcCurve(model, 10^max(data$x))))
+  c(bottom = abs(edges[1L] - asym[1L]) / abs(amplitude) <= tolerance,
+    top = abs(edges[2L] - asym[2L]) / abs(amplitude) <= tolerance)
+}
+
 .fitParameters <- function(model) {
   if (inherits(model, "maldiNoFit")) {
     return(model[c("npar", "bottom", "top", "xmid", "scal", "s")])

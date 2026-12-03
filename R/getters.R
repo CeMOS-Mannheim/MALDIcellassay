@@ -273,7 +273,7 @@ getCurveFits <- function(object) {
 #' @param summarise Logical, return summarized results (one result per mz and not per mz and spectra)
 #'
 #' @return
-#' A tibble with peak statistics (R², fold-change, CV%, etc.)
+#' A tibble with peak statistics (R?, fold-change, CV%, etc.)
 #' @export
 #'
 #' @importFrom dplyr select ungroup arrange
@@ -445,7 +445,12 @@ getSpots <- function(object, singleSpec = TRUE) {
 #' @param object      Object of class MALDIassay
 #'
 #' @return
-#' tibble of fitting parameters for each fitted m/z-value
+#' tibble of fitting parameters for each fitted m/z-value.
+#'
+#' `bottom` and `top` are `NA` when the curve does not reach that asymptote
+#' within the measured concentrations - an asymptote outside the measured range
+#' is an extrapolation, not a result. `log2FC`, `V'` and `CRS` are `NA` for such
+#' a feature as well.
 #' @export
 #' @examples
 #' # see example for `fitCurve()` to see how this data was generated
@@ -458,7 +463,13 @@ getFittingParameters <- function(object) {
   
   res_list <- lapply(seq_along(fits),
                      function(i) {
-                       par <- .fitParameters(fits[[i]]$model)
+                      model <- fits[[i]]$model
+                      par <- .fitParameters(model)
+
+                      # an asymptote outside the measured range is unknown
+                      reached <- .asymptoteReached(model)
+                      if (!isTRUE(reached[["bottom"]])) par$bottom <- NA_real_
+                      if (!isTRUE(reached[["top"]])) par$top <- NA_real_
                        
                        return(tibble(mz = names(fits)[i],
                                      npar = par$npar,

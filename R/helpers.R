@@ -66,6 +66,13 @@ stopIfNotIsMALDIassay <- function(object) {
 calculateFC <- function(model) {
   par <- .fitParameters(model)
 
+  # without both asymptotes there is no fold change: the curve does not reach
+  # them inside the measured range, so they would be an extrapolation
+  reached <- .asymptoteReached(model)
+  if (!isTRUE(reached[["bottom"]]) || !isTRUE(reached[["top"]])) {
+    return(NA)
+  }
+
   if(par$top <= 0 | par$bottom <= 0) {
     return(NA)
   }
