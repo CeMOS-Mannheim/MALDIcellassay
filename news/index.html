@@ -44,6 +44,8 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.0" id="maldicellassay-050">MALDIcellassay 0.5.0<a class="anchor" aria-label="anchor" href="#maldicellassay-050"></a></h2>
 <ul><li>
+<code><a href="../reference/getFittingParameters.html">getFittingParameters()</a></code> reports <code>bottom</code> and <code>top</code> as <code>NA</code> when the curve does not reach that asymptote within the measured concentrations. A fold change, <code>V'</code> and a curve response score are only reported for a curve whose two asymptotes the data support - the score of an extrapolated curve said more about the fit than about the measurement.</li>
+<li>
 <strong>the <code>nplr</code> engine is gone.</strong> <code>drc</code> is the only engine now: it is maintained, reports the covariance of its fits and reaches a smaller residual sum of squares on almost every feature. <code>fitCurve(fitEngine = "nplr")</code> still runs but warns and uses <code>drc</code>; the dependency <code>nplr</code> is no longer imported.</li>
 <li>
 <strong><code>Blank2022res</code> is refitted with <code>drc</code></strong> (the script that builds it is unchanged and always used the default engine). The confidence intervals of the effect concentration are available for it now; the pEC50 values move by the usual small amount between two engines.</li>

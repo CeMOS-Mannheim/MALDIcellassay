@@ -128,13 +128,13 @@ fitCurve(spec = Blank2022spec,
          normTol = 0.1,
          varFilterMethod = "mean") 
 #> found mz 760.585 in 32 / 32 spectra
-#> 11:04 mzshift was -0.07964664 in mean and 0.08278404  abs. max.
-#> 11:04 normalizing... 
-#> 11:04 aligning spectra... 
-#> 11:04 calculating mean spectra... 
-#> 11:04 Building intensity matrix and applying variance filter... 
+#> 14:44 mzshift was -0.07964664 in mean and 0.08278404  abs. max.
+#> 14:44 normalizing... 
+#> 14:44 aligning spectra... 
+#> 14:44 calculating mean spectra... 
+#> 14:44 Building intensity matrix and applying variance filter... 
 #>       Found 216 peaks in total.
-#> 11:04 fitting curves... 
+#> 14:44 fitting curves... 
 #>       Found 23 peaks with high variance using `mean` method.
 #> fitting 406.914 (1/23)
 #> fitting 428.004 (2/23)
@@ -159,7 +159,7 @@ fitCurve(spec = Blank2022spec,
 #> fitting 824.582 (21/23)
 #> fitting 832.601 (22/23)
 #> fitting 835.677 (23/23)
-#> 11:04 Done! 
+#> 14:44 Done! 
 #> ------MALDIassay object------
 #> 
 #> Including 8 concentrations,
@@ -174,10 +174,10 @@ fitCurve(spec = Blank2022spec,
 #> using variance filtering method: mean.
 #> 
 #> Top5-features based on Fold-Change and R²:
-#>        mz mzIdx pEC50   R2 log2FC SSMD   V'    Z'  CRS
-#> 1 810.623    19 -1.00 0.98   1.59 5.04 0.83  0.27 65.7
-#> 2 811.624    20 -0.99 0.98   1.87 4.67 0.80  0.22 65.1
-#> 3 804.556    18 -1.21 0.97   2.21 3.97 0.77  0.08 59.4
-#> 4 832.601    22 -0.94 0.96   1.94 4.33 0.71  0.14 58.1
-#> 5 835.677    23 -0.87 0.94   1.19 3.66 0.47 -0.02 29.7
+#>        mz mzIdx pEC50   R2 log2FC SSMD    V'    Z'  CRS
+#> 1 824.582    21 -0.33 0.85  -1.39 4.34 -0.03  0.15 27.0
+#> 2 798.564    16 -0.48 0.84  -1.10 3.87 -0.03 -0.01 12.5
+#> 3 799.568    17 -0.47 0.83  -1.03 3.87 -0.12  0.03 11.2
+#> 4 703.586     7 -0.83 0.88   0.89 3.19  0.20 -0.22  3.1
+#> 5 772.541    13 -0.55 0.80  -1.00 4.05 -0.26 -0.02  2.7
 ```

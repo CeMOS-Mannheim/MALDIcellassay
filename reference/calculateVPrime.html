@@ -78,6 +78,8 @@ $$V' = 1 - 6 * \sigma_f/|\mu_p - \mu_n|$$</p>
 <p>In other words, \(\sigma_f\) is the standard deviation of residuals.</p>
 <p>Note, we do not need to estimate the variance for the mean of the positive and negative value.
 So, this function uses the top and bottom asymptote directly instead of taking the top and bottom concentrations in consideration.</p>
+<p>A curve that does not reach its asymptotes inside the measured concentrations
+has none: V' is NA for it, and so is the curve response score.</p>
     </div>
 
     <div class="section level2">
@@ -87,17 +89,17 @@ So, this function uses the top and bottom asymptote directly instead of taking t
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">calculateVPrime</span><span class="op">(</span><span class="va">Blank2022res</span><span class="op">)</span> </span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 406.914179312518 428.004148122325 438.890840417409  439.04236275974 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      -1.18223480      -2.62334134       0.95548336       0.92997076 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               NA      -2.62334134               NA               NA </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 566.961543638002  676.48546371062 703.586302710989 725.549678767662 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      -1.29947827      -0.29819277       0.19741757      -0.01839845 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      -1.29947827               NA       0.19741757               NA </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 726.555224351122 727.552261844131 741.536331525695 756.548766477324 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      -0.36865939       0.51215477      -0.92852032      -0.92725371 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               NA               NA      -0.92852032      -0.92725371 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 772.540544210589 782.576459866652 783.582670135904 798.563935188934 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      -0.25795061       0.24283352       0.60316789      -0.03042562 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      -0.25795061               NA               NA      -0.03042562 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 799.567533081609 804.556275997241 810.622931490855 811.624377177317 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      -0.12345447       0.77338091       0.82523039       0.80016134 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      -0.12345447               NA               NA               NA </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 824.581976994136 832.601007890076 835.677399275517 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      -0.03027584       0.71150247       0.47084481 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      -0.03027584               NA               NA </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

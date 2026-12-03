@@ -49,7 +49,7 @@ dataDir <- system.file("extdata", package="MALDIcellassay")
 unzip(file.path(dataDir, "example-raw-spectra.zip"))
 
 loadSpectra("example-raw-spectra/")
-#> 11:04 Loading spectra...
+#> 14:44 Loading spectra...
 #> 
 #> Progress: 100%  
 #> $`0.0001`

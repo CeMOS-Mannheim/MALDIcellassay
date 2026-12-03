@@ -159,7 +159,7 @@ shift/mass deviation in each spectrum.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">peaks</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">Blank2022spec</span><span class="op">)</span></span>
 <span><span class="va">mz_shift</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/getMzShift.html">getMzShift</a></span><span class="op">(</span>peaks <span class="op">=</span> <span class="va">peaks</span>, targetMz <span class="op">=</span> <span class="fl">760.585</span>, tol <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; found mz 760.585 in 32 / 32 spectra</span></span>
-<span><span class="co">#&gt; 11:04 mzshift was -0.07964664 in mean and 0.08278404  abs. max.</span></span>
+<span><span class="co">#&gt; 14:44 mzshift was -0.07964664 in mean and 0.08278404  abs. max.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mz_shift</span><span class="op">$</span><span class="va">mzshift</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     Min.  1st Qu.   Median     Mean  3rd Qu.     Max. </span></span>
 <span><span class="co">#&gt; -0.08278 -0.08278 -0.08278 -0.07965 -0.08278 -0.05768</span></span></code></pre></div>
@@ -289,12 +289,12 @@ Baseline removal and smoothing can (if needed) be performed with
 <span><span class="co">#&gt; using variance filtering method: none.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Top5-features based on Fold-Change and R²:</span></span>
-<span><span class="co">#&gt;        mz mzIdx pEC50   R2 log2FC SSMD   V'   Z'  CRS</span></span>
-<span><span class="co">#&gt; 1 620.383   111    NA 0.94   3.58 5.56 0.80 0.37 84.5</span></span>
-<span><span class="co">#&gt; 2 810.604   208 -1.01 0.98   1.60 5.03 0.83 0.27 65.8</span></span>
-<span><span class="co">#&gt; 3 662.422   134 -1.18 0.95   3.09 4.11 0.71 0.13 65.4</span></span>
-<span><span class="co">#&gt; 4 811.602   209 -0.99 0.98   1.86 4.68 0.80 0.22 65.0</span></span>
-<span><span class="co">#&gt; 5 634.398   120 -1.04 0.93   2.77 4.15 0.64 0.13 63.5</span></span></code></pre></div>
+<span><span class="co">#&gt;        mz mzIdx pEC50   R2 log2FC SSMD    V'    Z'  CRS</span></span>
+<span><span class="co">#&gt; 1 824.557   214 -0.34 0.85  -1.43 4.40 -0.02  0.17 28.8</span></span>
+<span><span class="co">#&gt; 2 544.969    65 -0.59 0.77   2.59 3.54 -0.41  0.06 23.9</span></span>
+<span><span class="co">#&gt; 3 560.942    74 -0.55 0.81   1.96 3.62 -0.23  0.02 19.1</span></span>
+<span><span class="co">#&gt; 4 799.548   200 -0.47 0.83  -1.05 3.92 -0.12  0.05 13.1</span></span>
+<span><span class="co">#&gt; 5 798.547   199 -0.48 0.84  -1.11 3.89 -0.03 -0.01 13.1</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="screen-the-results-for-interesting-signals">Screen the results for interesting signals<a class="anchor" aria-label="anchor" href="#screen-the-results-for-interesting-signals"></a>
 </h3>

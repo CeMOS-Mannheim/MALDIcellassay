@@ -61,7 +61,11 @@
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>tibble of fitting parameters for each fitted m/z-value</p>
+    <p>tibble of fitting parameters for each fitted m/z-value.</p>
+<p><code>bottom</code> and <code>top</code> are <code>NA</code> when the curve does not reach that asymptote
+within the measured concentrations - an asymptote outside the measured range
+is an extrapolation, not a result. <code>log2FC</code>, <code>V'</code> and <code>CRS</code> are <code>NA</code> for such
+a feature as well.</p>
     </div>
 
     <div class="section level2">
@@ -70,14 +74,14 @@
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">Blank2022res</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">getFittingParameters</span><span class="op">(</span><span class="va">Blank2022res</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 8</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   mzIdx mz                npar    bottom    top   xmid   scal     s</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>     1 406.914179312518     4  0.000<span style="text-decoration: underline;">549</span>  0.303  0.997 -<span style="color: #BB0000;">0.381</span>     1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>     2 428.004148122325     4  0.062<span style="text-decoration: underline;">0</span>    0.237 -<span style="color: #BB0000;">0.343</span> -<span style="color: #BB0000;">9.95</span>      1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>     3 438.890840417409     4 -<span style="color: #BB0000;">0.082</span><span style="color: #BB0000; text-decoration: underline;">7</span>   52.7    6.31   0.412     1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span>     4 439.04236275974      4  0.746    41.8    3.81   0.773     1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span>     5 566.961543638002     4  0.079<span style="text-decoration: underline;">2</span>    0.260  0.827  2.00      1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span>     6 676.48546371062      4  0.574     1.06   0.949  1.93      1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   mzIdx mz                npar  bottom    top   xmid   scal     s</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>     1 406.914179312518     4 <span style="color: #BB0000;">NA</span>       0.303  0.997 -<span style="color: #BB0000;">0.381</span>     1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>     2 428.004148122325     4  0.062<span style="text-decoration: underline;">0</span>  0.237 -<span style="color: #BB0000;">0.343</span> -<span style="color: #BB0000;">9.95</span>      1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>     3 438.890840417409     4 -<span style="color: #BB0000;">0.082</span><span style="color: #BB0000; text-decoration: underline;">7</span> <span style="color: #BB0000;">NA</span>      6.31   0.412     1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span>     4 439.04236275974      4  0.746  <span style="color: #BB0000;">NA</span>      3.81   0.773     1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span>     5 566.961543638002     4  0.079<span style="text-decoration: underline;">2</span>  0.260  0.827  2.00      1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span>     6 676.48546371062      4  0.574  <span style="color: #BB0000;">NA</span>      0.949  1.93      1</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

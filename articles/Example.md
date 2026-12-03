@@ -101,7 +101,7 @@ peaks <- MALDIquant::detectPeaks(Blank2022spec, method = "SuperSmoother", SNR = 
 names(peaks) <- names(Blank2022spec)
 mz_shift <- getMzShift(peaks = peaks, targetMz = 760.585, tol = 0.1)
 #> found mz 760.585 in 32 / 32 spectra
-#> 11:04 mzshift was -0.07964664 in mean and 0.08278404  abs. max.
+#> 14:44 mzshift was -0.07964664 in mean and 0.08278404  abs. max.
 summary(mz_shift$mzshift)
 #>     Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
 #> -0.08278 -0.08278 -0.08278 -0.07965 -0.08278 -0.05768
@@ -256,12 +256,12 @@ res
 #> using variance filtering method: none.
 #> 
 #> Top5-features based on Fold-Change and R²:
-#>        mz mzIdx pEC50   R2 log2FC SSMD   V'   Z'  CRS
-#> 1 620.383   111    NA 0.94   3.58 5.56 0.80 0.37 84.5
-#> 2 810.604   208 -1.01 0.98   1.60 5.03 0.83 0.27 65.8
-#> 3 662.422   134 -1.18 0.95   3.09 4.11 0.71 0.13 65.4
-#> 4 811.602   209 -0.99 0.98   1.86 4.68 0.80 0.22 65.0
-#> 5 634.398   120 -1.04 0.93   2.77 4.15 0.64 0.13 63.5
+#>        mz mzIdx pEC50   R2 log2FC SSMD    V'    Z'  CRS
+#> 1 824.557   214 -0.34 0.85  -1.43 4.40 -0.02  0.17 28.8
+#> 2 544.969    65 -0.59 0.77   2.59 3.54 -0.41  0.06 23.9
+#> 3 560.942    74 -0.55 0.81   1.96 3.62 -0.23  0.02 19.1
+#> 4 799.548   200 -0.47 0.83  -1.05 3.92 -0.12  0.05 13.1
+#> 5 798.547   199 -0.48 0.84  -1.11 3.89 -0.03 -0.01 13.1
 ```
 
 ### Screen the results for interesting signals
