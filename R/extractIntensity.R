@@ -1,3 +1,16 @@
+# one index per m/z, NA where nothing is close enough - also for a spectrum
+# or a peak list that is empty
+.closestIndex <- function(mz, table, tolerance) {
+  if (length(mz) == 0L || length(table) == 0L) {
+    return(rep(NA_integer_, length(mz)))
+  }
+  idx <- match.closest(x = mz, table = table, tolerance = tolerance)
+  if (length(idx) != length(mz)) {
+    return(rep(NA_integer_, length(mz)))
+  }
+  idx
+}
+
 #' Extract intensity using peaks as template
 #'
 #' @param mz    numeric, mz values to be extracted from the peaks/spectra
@@ -24,28 +37,38 @@ extractIntensity <- function(mz, peaks, spec, tol) {
     stop("length of peaks and spec must match.\n")
   }
 
-  res_peaks <-purrr::map(seq_along(peaks),
+  res_peaks <- purrr::map(seq_along(peaks),
                          function(i) {
                            mz_peaks <- mass(peaks[[i]])
                            mz_spec <- mass(spec[[i]])
 
-                           peak_mz_idx <- match.closest(x = mz,
-                                                        table = mz_peaks,
-                                                        tolerance = tol)
-                           spec_mz_idx <- match.closest(x = mz,
-                                                        table = mz_spec,
-                                                        tolerance = Inf)
+                           # a spectrum without peaks gives no index at all,
+                           # and match.closest() answers with a shorter
+                           # vector then - ask only when both sides carry
+                           # something and keep one index per mz
+                           peak_mz_idx <- .closestIndex(mz, mz_peaks, tol)
+                           spec_mz_idx <- .closestIndex(mz, mz_spec, Inf)
 
                            # extract intensity from peaks if possible
                            # otherwise use noise from spectra
                            # resulting in a dense intensity matrix
-                           new_int <- ifelse(!is.na(peak_mz_idx),
-                                             yes = intensity(peaks[[i]])[peak_mz_idx],
-                                             no = intensity(spec[[i]])[spec_mz_idx])
+                           hit <- !is.na(peak_mz_idx)
+                           new_int <- rep(NA_real_, length(mz))
+                           if (any(hit)) {
+                             new_int[hit] <- intensity(peaks[[i]])[peak_mz_idx[hit]]
+                           }
+                           fromSpec <- !hit & !is.na(spec_mz_idx)
+                           if (any(fromSpec)) {
+                             new_int[fromSpec] <- intensity(spec[[i]])[spec_mz_idx[fromSpec]]
+                           }
 
-                           new_snr <- ifelse(!is.na(peak_mz_idx),
-                                             yes = snr(peaks[[i]])[peak_mz_idx],
-                                             no = NA_integer_)
+                           new_snr <- rep(NA_real_, length(mz))
+                           if (any(hit)) {
+                             peak_snr <- snr(peaks[[i]])
+                             if (!is.null(peak_snr)) {
+                               new_snr[hit] <- peak_snr[peak_mz_idx[hit]]
+                             }
+                           }
 
                            createMassPeaks(mass = mz,
                                            intensity = new_int,
