@@ -128,38 +128,38 @@ fitCurve(spec = Blank2022spec,
          normTol = 0.1,
          varFilterMethod = "mean") 
 #> found mz 760.585 in 32 / 32 spectra
-#> 10:13 mzshift was -0.07964664 in mean and 0.08278404  abs. max.
-#> 10:13 normalizing... 
-#> 10:13 aligning spectra... 
-#> 10:13 calculating mean spectra... 
-#> 10:13 Building intensity matrix and applying variance filter... 
+#> 11:04 mzshift was -0.07964664 in mean and 0.08278404  abs. max.
+#> 11:04 normalizing... 
+#> 11:04 aligning spectra... 
+#> 11:04 calculating mean spectra... 
+#> 11:04 Building intensity matrix and applying variance filter... 
 #>       Found 216 peaks in total.
-#> 10:13 fitting curves... 
+#> 11:04 fitting curves... 
 #>       Found 23 peaks with high variance using `mean` method.
-#> fitting 406.775 (1/23)
-#> fitting 406.914 (2/23)
-#> fitting 407.933 (3/23)
-#> fitting 408.897 (4/23)
-#> fitting 409.006 (5/23)
-#> fitting 409.96 (6/23)
-#> fitting 412.753 (7/23)
-#> fitting 412.906 (8/23)
-#> fitting 422.889 (9/23)
-#> fitting 423.933 (10/23)
-#> fitting 424.746 (11/23)
-#> fitting 424.903 (12/23)
-#> fitting 425.784 (13/23)
-#> fitting 425.836 (14/23)
-#> fitting 425.913 (15/23)
-#> fitting 427.873 (16/23)
-#> fitting 428.004 (17/23)
-#> fitting 428.848 (18/23)
-#> fitting 428.971 (19/23)
-#> fitting 437.903 (20/23)
-#> fitting 438.04 (21/23)
-#> fitting 438.891 (22/23)
-#> fitting 439.042 (23/23)
-#> 10:13 Done! 
+#> fitting 406.914 (1/23)
+#> fitting 428.004 (2/23)
+#> fitting 438.891 (3/23)
+#> fitting 439.042 (4/23)
+#> fitting 566.962 (5/23)
+#> fitting 676.485 (6/23)
+#> fitting 703.586 (7/23)
+#> fitting 725.55 (8/23)
+#> fitting 726.555 (9/23)
+#> fitting 727.552 (10/23)
+#> fitting 741.536 (11/23)
+#> fitting 756.549 (12/23)
+#> fitting 772.541 (13/23)
+#> fitting 782.576 (14/23)
+#> fitting 783.583 (15/23)
+#> fitting 798.564 (16/23)
+#> fitting 799.568 (17/23)
+#> fitting 804.556 (18/23)
+#> fitting 810.623 (19/23)
+#> fitting 811.624 (20/23)
+#> fitting 824.582 (21/23)
+#> fitting 832.601 (22/23)
+#> fitting 835.677 (23/23)
+#> 11:04 Done! 
 #> ------MALDIassay object------
 #> 
 #> Including 8 concentrations,
