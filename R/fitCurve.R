@@ -16,6 +16,17 @@
 #' @param normMeth            Character, normalization method. Can either be "TIC", "median" or "mz". If "mz" then the normMz is used. If none no normalization is done.
 #' @param SinglePointRecal    Logical, perform single point recalibration to normMz
 #' @param verbose             Logical, print logs to console.
+#' @param fitEngine           Character, the engine used for the dose-response
+#'                            curves. `drc` is the only one; `nplr` was
+#'                            removed and is mapped to it with a warning.
+#' @param fitModel            Character, how the curve family is chosen for the
+#'                            engine `drc`. `"prefer4PL"` (default) takes the four
+#'                            parameter curve whenever it fits and falls back to
+#'                            five parameters only when it does not; `"best"`
+#'                            fits both families and lets AIC decide. The latter
+#'                            follows the advice that a significant lack of fit
+#'                            means the family is too rigid - at the price of one
+#'                            more fit per feature.
 #'
 #' @return
 #' Object of class `MALDIassay`.
@@ -23,7 +34,7 @@
 #' @export
 #'
 #' @importFrom MALDIquant removeBaseline calibrateIntensity alignSpectra averageMassSpectra detectPeaks binPeaks intensityMatrix match.closest createMassPeaks metaData
-#' @importFrom nplr nplr convertToProp getXcurve getYcurve getFitValues getX getY getEstimates getGoodness
+
 #' @importFrom dplyr summarise mutate group_by %>% arrange left_join rename bind_rows filter pull slice_head slice_tail
 #' @importFrom tibble tibble as_tibble
 #' @importFrom tidyr gather
@@ -55,13 +66,16 @@ fitCurve <- function(spec,
                      allowNoMatches = TRUE,
                      normMeth = c("mz", "TIC", "median", "none"),
                      SinglePointRecal = TRUE,
-                     verbose = TRUE) {
+                     verbose = TRUE,
+                     fitEngine = "drc",
+                     fitModel = c("prefer4PL", "best", "4PL", "5PL")) {
 
   ##### match & evaluate arguments ####
   normMeth <- match.arg(normMeth)
   unit <- match.arg(unit)
   averageMethod <- match.arg(averageMethod)
   varFilterMethod <- match.arg(varFilterMethod)
+  fitEngine <- .requireFitEngine(fitEngine)
 
   unitFactor <- switch (unit,
                         "M" = 1,
@@ -146,11 +160,23 @@ fitCurve <- function(spec,
     cat(timeNow(), "fitting curves... \n")
   }
   
-  res_list <- calculateCurveFit(intmat = avg$intmat,
-                                idx = filterVariance(apply(avg$intmat, 2, var),
-                                                     method = varFilterMethod,
-                                                     verbose = verbose),
-                                verbose = verbose)
+  # the variance per feature is what decides which curves are fitted; it is kept,
+  # so the fit can be repeated later (refitAssay()) with another engine or model
+  # without reading and averaging the spectra again
+  featureVariance <- apply(avg$intmat, 2, var)
+  fitIdx <- filterVariance(featureVariance,
+                           method = varFilterMethod,
+                           verbose = verbose)
+
+  # every single spectrum enters the fit, so the covariance describes the
+  # precision of a measurement and not the one of a concentration mean
+  singleMat <- singleSpectraMatrix(singlePeaks)
+  res_list <- calculateCurveFit(intmat = singleMat,
+                                idx = fitIdx,
+                                verbose = verbose,
+                                fitEngine = fitEngine,
+                                fitModel = match.arg(fitModel),
+                                conc = attr(singleMat, "conc"))
 
   # peak statistics
   stat_df <- calculatePeakStatistics(curveFits = res_list,
@@ -180,9 +206,14 @@ fitCurve <- function(spec,
                      SNR = SNR,
                      normMeth = normMeth,
                      binTol = binTol,
-                     SinglePointRecal = SinglePointRecal
+                     SinglePointRecal = SinglePointRecal,
+                     fitEngine = fitEngine,
+                     # the variance per feature decides which curves are fitted;
+                     # keeping it allows a refit without the spectra
+                     featureVariance = featureVariance
                    )
   )
 
   return(res_class)
 }
+

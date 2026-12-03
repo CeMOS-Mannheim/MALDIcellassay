@@ -9,7 +9,8 @@ loadSpectraMzML(
   filter = NA,
   nameSpectra = TRUE,
   verbose = TRUE,
-  centroided = FALSE
+  centroided = FALSE,
+  progress = NULL
 )
 }
 \arguments{
@@ -22,6 +23,9 @@ loadSpectraMzML(
 \item{verbose}{Logical, print logs to console}
 
 \item{centroided}{Logical, if FALSE (default) a list of MALDIquant::MassSpectrum is returned, otherwise a list of MALDIquant::MassPeaks are returned.}
+
+\item{progress}{Function called with the number of spectra read so far and
+the total, or NULL.}
 }
 \value{
 \if{html}{\out{<div class="sourceCode">}}\preformatted{       List of MALDIquant::MassSpectra

@@ -1,7 +1,7 @@
 Package: MALDIcellassay
 Type: Package
 Title: Automated MALDI Cell Assays Using Dose-Response Curve Fitting
-Version: 0.4.47.9000
+Version: 0.5.0
 Authors@R: person(given = "Thomas",
                   family = "Enzlein",
                   role = c("aut", "cre", "cph"),
@@ -9,7 +9,7 @@ Authors@R: person(given = "Thomas",
                   comment = c(ORCID = "0000-0003-1789-4090"))
 Description: Conduct automated cell-based assays using Matrix-Assisted Laser Desorption/Ionization (MALDI) methods for high-throughput screening of signals responsive to treatments. The package efficiently identifies high variance signals and fits dose-response curves to them. Quality metrics such as Z', V', log2 Fold-Change, and Curve response score (CRS) are provided for evaluating the potential of signals as biomarkers. The methodologies were introduced by Weigt et al. (2018) <doi:10.1038/s41598-018-29677-z> and refined by Unger et al. (2021) <doi:10.1038/s41596-021-00624-z>.
 License: MIT + file LICENSE
-Imports: methods, ggplot2, nplr, dplyr, tidyr, forcats, scales, MALDIquant, MALDIquantForeign, tibble, svMisc, purrr
+Imports: methods, ggplot2, dplyr, tidyr, forcats, scales, MALDIquant, MALDIquantForeign, tibble, svMisc, purrr
 Encoding: UTF-8
 LazyData: true
 LazyDataCompression: xz
@@ -17,7 +17,8 @@ Roxygen: list(markdown = TRUE)
 Suggests: 
     rmarkdown,
     knitr,
-    testthat (>= 3.0.0)
+    testthat (>= 3.0.0),
+    drc
 VignetteBuilder: knitr
 Depends: 
     R (>= 4.2)

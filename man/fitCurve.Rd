@@ -19,7 +19,9 @@ fitCurve(
   allowNoMatches = TRUE,
   normMeth = c("mz", "TIC", "median", "none"),
   SinglePointRecal = TRUE,
-  verbose = TRUE
+  verbose = TRUE,
+  fitEngine = "drc",
+  fitModel = c("prefer4PL", "best", "4PL", "5PL")
 )
 }
 \arguments{
@@ -53,6 +55,19 @@ Set to "M" if you dont want changes in your concentrations.}
 \item{SinglePointRecal}{Logical, perform single point recalibration to normMz}
 
 \item{verbose}{Logical, print logs to console.}
+
+\item{fitEngine}{Character, the engine used for the dose-response
+curves. \code{drc} is the only one; \code{nplr} was
+removed and is mapped to it with a warning.}
+
+\item{fitModel}{Character, how the curve family is chosen for the
+engine \code{drc}. \code{"prefer4PL"} (default) takes the four
+parameter curve whenever it fits and falls back to
+five parameters only when it does not; \code{"best"}
+fits both families and lets AIC decide. The latter
+follows the advice that a significant lack of fit
+means the family is too rigid - at the price of one
+more fit per feature.}
 }
 \value{
 Object of class \code{MALDIassay}.

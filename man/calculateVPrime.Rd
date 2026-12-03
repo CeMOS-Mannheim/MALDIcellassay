@@ -4,10 +4,12 @@
 \alias{calculateVPrime}
 \title{Calculate V'-Factor}
 \usage{
-calculateVPrime(res)
+calculateVPrime(res, idx = NULL)
 }
 \arguments{
 \item{res}{Object of class MALDIassay}
+
+\item{idx}{Numeric, the features to score (all of them by default).}
 }
 \value{
 Numeric vector of V'-factors

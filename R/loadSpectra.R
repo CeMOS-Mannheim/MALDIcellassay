@@ -4,6 +4,8 @@
 #' @param filter      Character vector, filter out spectra which match the given vector.
 #' @param nameSpectra Logical, if TRUE the spectra in the resulting list will be named according to the dirname.
 #' @param verbose     Logical, print logs to the console. 
+#' @param progress    Function called with the number of spectra read so far and
+#'                    the total, or NULL.
 #'
 #' @return List of MALDIquant::MassSpectra 
 #' @export
@@ -18,7 +20,7 @@
 #' loadSpectra("example-raw-spectra/")
 #'
 #' unlink("example-raw-spectra/", recursive = TRUE)
-loadSpectra <- function(Dir, filter = NA, nameSpectra = TRUE, verbose = TRUE) {
+loadSpectra <- function(Dir, filter = NA, nameSpectra = TRUE, verbose = TRUE, progress = NULL) {
   # get names of all anaylses
   analyses <- basename(list.dirs(Dir, recursive = F))
 
@@ -54,6 +56,9 @@ loadSpectra <- function(Dir, filter = NA, nameSpectra = TRUE, verbose = TRUE) {
       if (nameSpectra) {
         names(spectra)[counter] <- i
       }
+      if (!is.null(progress)) {
+        progress(counter, total_n)
+      }
       if(verbose) {
         svMisc::progress(counter / total_n * 100)
       }
@@ -74,6 +79,8 @@ loadSpectra <- function(Dir, filter = NA, nameSpectra = TRUE, verbose = TRUE) {
 #' @param nameSpectra Logical, if TRUE the spectra in the resulting list will be named according to the dirname.
 #' @param verbose     Logical, print logs to console
 #' @param centroided  Logical, if FALSE (default) a list of MALDIquant::MassSpectrum is returned, otherwise a list of MALDIquant::MassPeaks are returned.
+#' @param progress    Function called with the number of spectra read so far and
+#'                    the total, or NULL.
 #' @return            List of MALDIquant::MassSpectra
 #' @export
 #'
@@ -84,7 +91,8 @@ loadSpectra <- function(Dir, filter = NA, nameSpectra = TRUE, verbose = TRUE) {
 #' dataDir <- system.file("extdata", package="MALDIcellassay")
 #' 
 #' loadSpectraMzML(file.path(dataDir, "Koch2024mzML"))
-loadSpectraMzML <- function(Dir, filter = NA, nameSpectra = TRUE, verbose = TRUE, centroided = FALSE) {
+loadSpectraMzML <- function(Dir, filter = NA, nameSpectra = TRUE, verbose = TRUE,
+                            centroided = FALSE, progress = NULL) {
   # get names of all anaylses
   analyses <- list.files(Dir, recursive = F)
 
@@ -110,6 +118,9 @@ loadSpectraMzML <- function(Dir, filter = NA, nameSpectra = TRUE, verbose = TRUE
     }
 
     spectra[[counter]] <- spec
+    if (!is.null(progress)) {
+      progress(counter, length(analyses))
+    }
     if(verbose) {
       svMisc::progress(counter / length(analyses) * 100)  
     }
@@ -121,3 +132,4 @@ loadSpectraMzML <- function(Dir, filter = NA, nameSpectra = TRUE, verbose = TRUE
 
   return(unlist(spectra))
 }
+

@@ -47,7 +47,7 @@ isMALDIassay <- function(object) {
 #' Stop and throw an error if object is not of class MALDIassay
 #'
 #' @param object object
-#' @noRd
+#' @export
 stopIfNotIsMALDIassay <- function(object) {
   if (!isMALDIassay(object)) {
     stop("object needs to be of class MALDIassay.")
@@ -56,7 +56,7 @@ stopIfNotIsMALDIassay <- function(object) {
 
 #' Calculate the fold-change
 #'
-#' @param model nplr model object
+#' @param model model object of a fit, see \code{calculateCurveFit()}
 #'
 #' @return
 #' Numeric, fold-change
@@ -64,20 +64,20 @@ stopIfNotIsMALDIassay <- function(object) {
 #' @importFrom tibble is_tibble
 #' @noRd
 calculateFC <- function(model) {
-  par <- getPar(model)$params
+  par <- .fitParameters(model)
 
-  if(par[["top"]] <= 0 | par[["bottom"]] <= 0) {
+  if(par$top <= 0 | par$bottom <= 0) {
     return(NA)
   }
   
   # Define FC as largeValue/smallValue
   # Is this correct?
-  if(par[["scal"]] < 0) {
-    FC <- par[["bottom"]]/par[["top"]]
+  if(par$scal < 0) {
+    FC <- par$bottom/par$top
     return(FC)
   }
 
-  FC <- par[["top"]]/par[["bottom"]]
+  FC <- par$top/par$bottom
 
   return(FC)
 }

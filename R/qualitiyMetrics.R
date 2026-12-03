@@ -1,9 +1,12 @@
-.getSigmaFit <- function(res) {
+.getSigmaFit <- function(res, idx = NULL) {
   fits <- getCurveFits(res)
+  if (!is.null(idx)) {
+    fits <- fits[as.integer(idx)]
+  }
 
   purrr::map_dbl(fits, function(x) {
-    yfit =  getFitValues(x$model)
-    y =  getY(x$model)
+    yfit =  .fitFittedValues(x$model)
+    y =  .fitData(x$model)$y
     n <- length(y)
 
     sigmaFit <- sqrt(1/n*sum((y - yfit)^2))
@@ -180,6 +183,7 @@ calculateSSMD <- function(res, nConc = 2) {
 #' Note, we do not need to estimate the variance for the mean of the positive and negative value.
 #' So, this function uses the top and bottom asymptote directly instead of taking the top and bottom concentrations in consideration.
 #'
+#' @param idx Numeric, the features to score (all of them by default).
 #' @return
 #' Numeric vector of V'-factors
 #' @export
@@ -189,14 +193,17 @@ calculateSSMD <- function(res, nConc = 2) {
 #' data(Blank2022res)
 #' 
 #' calculateVPrime(Blank2022res) 
-calculateVPrime <- function(res) {
+calculateVPrime <- function(res, idx = NULL) {
 
   param <- getFittingParameters(res)
+  if (!is.null(idx)) {
+    param <- param[as.integer(idx), , drop = FALSE]
+  }
 
   meanPos <- as.numeric(param$top)
   meanNeg <- as.numeric(param$bottom)
 
-  sigmaFit <- .getSigmaFit(res)
+  sigmaFit <- .getSigmaFit(res, idx = idx)
 
   v <- 1 - 6 * (sigmaFit/(abs(meanNeg - meanPos)))
 
