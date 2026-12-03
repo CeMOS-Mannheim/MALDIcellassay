@@ -64,14 +64,16 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
   fitModel <- match.arg(fitModel, c("prefer4PL", "best", "4PL", "5PL", "BC"))
 
   current_res <- vector("list", length = length(idx))
-  names(current_res) <- colnames(intmat[, idx])
+  # colnames(intmat[, idx]) drops the names when idx has one element, and the
+  # names are what tells the statistics which fit belongs to which feature
+  names(current_res) <- colnames(intmat)[idx]
   for (j in 1:length(idx)) {
     if (!is.null(progress)) {
       # the caller can report how far the fitting is without reading the console
       progress(j, length(idx))
     }
     if(verbose) {
-      cat("fitting", round(as.numeric(colnames(intmat)[j]), 3),
+      cat("fitting", round(as.numeric(colnames(intmat)[idx[j]]), 3),
           paste0("(", j, "/", length(idx), ")\n"))  
     }
     
@@ -88,7 +90,7 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
     resp <- df$value
       #convertToProp(y = df$value)
 
-    mz <- round(as.numeric(colnames(intmat)[j]), 3)
+    mz <- round(as.numeric(colnames(intmat)[idx[j]]), 3)
     model <- .fitCurveDrc(concLog = concLog, resp = resp, mz = mz,
                            verbose = verbose, fitModel = fitModel, ...)
 

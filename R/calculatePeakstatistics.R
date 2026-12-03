@@ -37,6 +37,19 @@ calculatePeakStatistics <- function(curveFits, singlePeaks, spec) {
   
   rownames(intensityMatrix) <- names(singlePeaks)
 
+  # the fits carry the m/z of their feature as name; the join below is a string
+  # join, so a name that does not match a column ends in an empty table without
+  # a word - say it instead
+  fit_names <- names(curveFits)
+  if (is.null(fit_names) || any(!nzchar(fit_names))) {
+    stop("curveFits must be named by the m/z of their feature.\n")
+  }
+  unknown <- setdiff(fit_names, colnames(intensityMatrix))
+  if (length(unknown) > 0L) {
+    stop("curveFits name m/z values the intensity matrix does not contain: ",
+         paste(unique(unknown), collapse = ", "), "\n", call. = FALSE)
+  }
+
   fit_df <- lapply(curveFits, function(x) {
     model <- x$model
 
