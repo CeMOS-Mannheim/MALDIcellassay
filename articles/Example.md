@@ -101,7 +101,7 @@ peaks <- MALDIquant::detectPeaks(Blank2022spec, method = "SuperSmoother", SNR = 
 names(peaks) <- names(Blank2022spec)
 mz_shift <- getMzShift(peaks = peaks, targetMz = 760.585, tol = 0.1)
 #> found mz 760.585 in 32 / 32 spectra
-#> 14:44 mzshift was -0.07964664 in mean and 0.08278404  abs. max.
+#> 14:48 mzshift was -0.07964664 in mean and 0.08278404  abs. max.
 summary(mz_shift$mzshift)
 #>     Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
 #> -0.08278 -0.08278 -0.08278 -0.07965 -0.08278 -0.05768
@@ -345,7 +345,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] MALDIquant_1.22.3    MALDIcellassay_0.5.0
+#> [1] MALDIquant_1.22.3    MALDIcellassay_0.6.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6             xfun_0.63                bslib_0.12.0            

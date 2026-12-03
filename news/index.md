@@ -1,13 +1,16 @@
 # Changelog
 
+## MALDIcellassay 0.6.0
+
+- getFittingParameters() reports `bottom` and `top` as `NA` when the
+  curve does not reach that asymptote within the measured
+  concentrations. A fold change, `V'` and a curve response score are
+  only reported for a curve whose two asymptotes the data support - the
+  score of an extrapolated curve said more about the fit than about the
+  measurement.
+
 ## MALDIcellassay 0.5.0
 
-- [`getFittingParameters()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/getFittingParameters.md)
-  reports `bottom` and `top` as `NA` when the curve does not reach that
-  asymptote within the measured concentrations. A fold change, `V'` and
-  a curve response score are only reported for a curve whose two
-  asymptotes the data support - the score of an extrapolated curve said
-  more about the fit than about the measurement.
 - **the `nplr` engine is gone.** `drc` is the only engine now: it is
   maintained, reports the covariance of its fits and reaches a smaller
   residual sum of squares on almost every feature.
