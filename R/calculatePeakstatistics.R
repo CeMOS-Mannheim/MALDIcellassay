@@ -9,7 +9,7 @@
 #' 
 #' @importFrom dplyr join_by
 #' @importFrom MALDIquant intensityMatrix isMassPeaksList
-#' @noRd
+#' @export
 #' @examples
 #' data(Blank2022intmat)
 #' fits <- calculateCurveFit(Blank2022intmat, idx = 1:5)
