@@ -9,6 +9,11 @@
   line the fit reports, so a caller with its own log file can keep the
   lines instead of reading them on the console. Without `onLog` nothing
   changes: the fitting prints to the console as before.
+- [`loadSpectra()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/loadSpectra.md)
+  and
+  [`loadSpectraMzML()`](https://cemos-mannheim.github.io/MALDIcellassay/reference/loadSpectraMzML.md)
+  name the spectrum file that cannot be read. A truncated mzML used to
+  stop with the parser message alone and no hint at the file.
 
 ## MALDIcellassay 0.6.0
 

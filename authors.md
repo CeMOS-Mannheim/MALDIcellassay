@@ -8,7 +8,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/CeMOS-Mannheim/MALDIcellassay/blob/main/inst/CITATION)
+[`inst/CITATION`](https://github.com/CeMOS-Mannheim/MALDIcellassay/blob/v0.6.1/inst/CITATION)
 
 Unger MS, Blank M, Enzlein T, Hopf C (2021). “Label-free cell assays to
 determine compound uptake or drug action using MALDI-TOF mass
