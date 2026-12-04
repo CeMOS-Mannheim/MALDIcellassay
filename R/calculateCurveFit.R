@@ -21,6 +21,11 @@
 #'                  roughly describes becomes a five parameter curve.
 #' @param progress  Optional function called with `(done, total)` after every
 #'                  fitted feature, so a caller can report how far the fitting is.
+#' @param onLog     Optional function called with `(level, message)` for every
+#'                  line the fitting reports, `level` being `"DEBUG"`, `"INFO"`
+#'                  or `"WARN"`. A caller that keeps a log file passes its own
+#'                  logger here; `NULL` (default) prints to the console as
+#'                  before.
 #' @param ...       Additional arguments passed to the fit engine.
 #'
 #' @details
@@ -50,7 +55,7 @@
 calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
                               conc = NULL,
                               fitModel = c("prefer4PL", "best", "4PL", "5PL", "BC"),
-                              progress = NULL, ...) {
+                              progress = NULL, onLog = NULL, ...) {
   if (is.null(conc)) {
     if (length(rownames(intmat)) == 0) {
       stop("intmat must have concentrations as rownames!\n")
@@ -72,11 +77,16 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
       # the caller can report how far the fitting is without reading the console
       progress(j, length(idx))
     }
-    if(verbose) {
-      cat("fitting", round(as.numeric(colnames(intmat)[idx[j]]), 3),
-          paste0("(", j, "/", length(idx), ")\n"))  
+
+    mz <- round(as.numeric(colnames(intmat)[idx[j]]), 3)
+    # one line per feature: to the caller's log when there is one, otherwise to
+    # the console as before
+    if (!is.null(onLog)) {
+      onLog("DEBUG", paste0("fitting ", mz, " (", j, "/", length(idx), ")"))
+    } else if(verbose) {
+      cat("fitting", mz, paste0("(", j, "/", length(idx), ")\n"))
     }
-    
+
     df <- intmat[, idx[j]] %>%
       as_tibble() %>%
       mutate(conc = conc) %>%
@@ -90,9 +100,9 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
     resp <- df$value
       #convertToProp(y = df$value)
 
-    mz <- round(as.numeric(colnames(intmat)[idx[j]]), 3)
     model <- .fitCurveDrc(concLog = concLog, resp = resp, mz = mz,
-                           verbose = verbose, fitModel = fitModel, ...)
+                           verbose = verbose, fitModel = fitModel,
+                           onLog = onLog, ...)
 
     current_res[[j]] <- list(
       model = model,
@@ -127,7 +137,7 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
 #' @noRd
 .fitCurveDrc <- function(concLog, resp, mz = NA, verbose = TRUE,
                          fitModel = c("prefer4PL", "best", "4PL", "5PL", "BC", "hook"),
-                         ...) {
+                         onLog = NULL, ...) {
   fitModel <- match.arg(fitModel)
   if (identical(fitModel, "hook")) {
     fitModel <- "BC"
@@ -167,7 +177,13 @@ calculateCurveFit <- function(intmat, idx, verbose = TRUE, fitEngine = "drc",
   }
 
   if (length(candidates) == 0L) {
-    warning("m/z ", mz, " failed. Forcing flat line.\n")
+    # the flat line is a result, so the line that says why goes to the log as a
+    # warning instead of the console
+    if (is.null(onLog)) {
+      warning("m/z ", mz, " failed. Forcing flat line.\n")
+    } else {
+      onLog("WARN", paste0("m/z ", mz, " failed, forcing a flat line"))
+    }
     return(.fitNoFit(concLog, resp))
   }
 

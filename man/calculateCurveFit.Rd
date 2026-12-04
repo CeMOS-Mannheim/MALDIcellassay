@@ -12,6 +12,7 @@ calculateCurveFit(
   conc = NULL,
   fitModel = c("prefer4PL", "best", "4PL", "5PL", "BC"),
   progress = NULL,
+  onLog = NULL,
   ...
 )
 }
@@ -43,6 +44,12 @@ roughly describes becomes a five parameter curve.}
 
 \item{progress}{Optional function called with \verb{(done, total)} after every
 fitted feature, so a caller can report how far the fitting is.}
+
+\item{onLog}{Optional function called with \verb{(level, message)} for every
+line the fitting reports, \code{level} being \code{"DEBUG"}, \code{"INFO"}
+or \code{"WARN"}. A caller that keeps a log file passes its own
+logger here; \code{NULL} (default) prints to the console as
+before.}
 
 \item{...}{Additional arguments passed to the fit engine.}
 }

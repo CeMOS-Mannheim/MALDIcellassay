@@ -16,6 +16,11 @@
 #' @param normMeth            Character, normalization method. Can either be "TIC", "median" or "mz". If "mz" then the normMz is used. If none no normalization is done.
 #' @param SinglePointRecal    Logical, perform single point recalibration to normMz
 #' @param verbose             Logical, print logs to console.
+#' @param onLog               Optional function called with `(level, message)`
+#'                            for every line the fit reports, `level` being
+#'                            `"DEBUG"`, `"INFO"` or `"WARN"`. A caller that
+#'                            keeps a log file passes its own logger here;
+#'                            `NULL` (default) prints to the console as before.
 #' @param fitEngine           Character, the engine used for the dose-response
 #'                            curves. `drc` is the only one; `nplr` was
 #'                            removed and is mapped to it with a warning.
@@ -68,7 +73,8 @@ fitCurve <- function(spec,
                      SinglePointRecal = TRUE,
                      verbose = TRUE,
                      fitEngine = "drc",
-                     fitModel = c("prefer4PL", "best", "4PL", "5PL")) {
+                     fitModel = c("prefer4PL", "best", "4PL", "5PL"),
+                     onLog = NULL) {
 
   ##### match & evaluate arguments ####
   normMeth <- match.arg(normMeth)
@@ -132,7 +138,9 @@ fitCurve <- function(spec,
                      verbose = verbose)
 
   #### average spectra ####
-  if(verbose) {
+  if (!is.null(onLog)) {
+    onLog("INFO", paste0("calculating ", averageMethod, " spectra"))
+  } else if(verbose) {
     cat(timeNow(), "calculating", averageMethod, "spectra... \n")
   }
   
@@ -156,7 +164,9 @@ fitCurve <- function(spec,
                                   tol = normTol*0.5)
 
   # fit curves
-  if(verbose) {
+  if (!is.null(onLog)) {
+    onLog("INFO", "fitting curves")
+  } else if(verbose) {
     cat(timeNow(), "fitting curves... \n")
   }
   
@@ -176,13 +186,16 @@ fitCurve <- function(spec,
                                 verbose = verbose,
                                 fitEngine = fitEngine,
                                 fitModel = match.arg(fitModel),
-                                conc = attr(singleMat, "conc"))
+                                conc = attr(singleMat, "conc"),
+                                onLog = onLog)
 
   # peak statistics
   stat_df <- calculatePeakStatistics(curveFits = res_list,
                                      singlePeaks = singlePeaks,
                                      spec = prc$spec)
-  if(verbose) {
+  if (!is.null(onLog)) {
+    onLog("INFO", "done")
+  } else if(verbose) {
     cat(timeNow(), "Done!", "\n")
   }
  

@@ -21,7 +21,8 @@ fitCurve(
   SinglePointRecal = TRUE,
   verbose = TRUE,
   fitEngine = "drc",
-  fitModel = c("prefer4PL", "best", "4PL", "5PL")
+  fitModel = c("prefer4PL", "best", "4PL", "5PL"),
+  onLog = NULL
 )
 }
 \arguments{
@@ -68,6 +69,12 @@ fits both families and lets AIC decide. The latter
 follows the advice that a significant lack of fit
 means the family is too rigid - at the price of one
 more fit per feature.}
+
+\item{onLog}{Optional function called with \verb{(level, message)}
+for every line the fit reports, \code{level} being
+\code{"DEBUG"}, \code{"INFO"} or \code{"WARN"}. A caller that
+keeps a log file passes its own logger here;
+\code{NULL} (default) prints to the console as before.}
 }
 \value{
 Object of class \code{MALDIassay}.

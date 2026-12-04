@@ -47,9 +47,17 @@ loadSpectra <- function(Dir, filter = NA, nameSpectra = TRUE, verbose = TRUE, pr
     spots <- list.files(path, recursive = T)[grepl(pattern = "fid", x = list.files(path, recursive = T))]
     for (spot in spots) {
       counter <- counter + 1
-      suppressWarnings(
-        spec <- MALDIquantForeign::importBrukerFlex(path = file.path(path, spot), verbose = F)
-        )
+      # the name of the spectrum that cannot be read is the only thing that
+      # tells the user which file is broken
+      spec <- tryCatch(
+        suppressWarnings(
+          MALDIquantForeign::importBrukerFlex(path = file.path(path, spot), verbose = F)
+        ),
+        error = function(cond) {
+          stop("cannot read ", file.path(path, spot), ": ",
+               conditionMessage(cond), call. = FALSE)
+        }
+      )
       # metaData(spec[[1]]) <- list(name = i)
       spectra[[counter]] <- spec[[1]]
 
@@ -110,7 +118,15 @@ loadSpectraMzML <- function(Dir, filter = NA, nameSpectra = TRUE, verbose = TRUE
     counter <- counter + 1
     path <- file.path(Dir, i)
 
-    spec <- MALDIquantForeign::importMzMl(path = file.path(path), verbose = F, centroided = centroided)
+    # the name of the file that cannot be read is the only thing that tells the
+    # user which file is broken
+    spec <- tryCatch(
+      MALDIquantForeign::importMzMl(path = file.path(path), verbose = F,
+                                    centroided = centroided),
+      error = function(cond) {
+        stop("cannot read ", i, ": ", conditionMessage(cond), call. = FALSE)
+      }
+    )
 
 
     if (nameSpectra) {
