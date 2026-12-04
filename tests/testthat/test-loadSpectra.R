@@ -23,3 +23,20 @@ test_that("Spectra loading works mzML format", {
   expect_true(MALDIquant::isMassSpectrumList(s))
   expect_true(length(MALDIquant::intensity(s[[1]])) > 1)
 })
+
+test_that("a spectrum file that cannot be read is named", {
+  dataDir <- system.file("extdata", "Koch2024mzML", package = "MALDIcellassay")
+  skip_if(!dir.exists(dataDir), "no mzML example data")
+
+  source_file <- list.files(dataDir, pattern = "\\.mzML$", full.names = TRUE)[1L]
+  raw <- readBin(source_file, "raw", n = file.size(source_file))
+
+  dir <- file.path(tempdir(), "m2ara-broken-mzml")
+  unlink(dir, recursive = TRUE)
+  dir.create(dir, recursive = TRUE)
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  # a truncated file: the parser stops in the middle of the binary data
+  writeBin(raw[1:(length(raw) %/% 3)], file.path(dir, "broken.mzML"))
+
+  expect_error(loadSpectraMzML(dir, verbose = FALSE), "cannot read broken\\.mzML")
+})
