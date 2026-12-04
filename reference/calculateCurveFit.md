@@ -13,6 +13,7 @@ calculateCurveFit(
   conc = NULL,
   fitModel = c("prefer4PL", "best", "4PL", "5PL", "BC"),
   progress = NULL,
+  onLog = NULL,
   ...
 )
 ```
@@ -58,6 +59,13 @@ calculateCurveFit(
 
   Optional function called with `(done, total)` after every fitted
   feature, so a caller can report how far the fitting is.
+
+- onLog:
+
+  Optional function called with `(level, message)` for every line the
+  fitting reports, `level` being `"DEBUG"`, `"INFO"` or `"WARN"`. A
+  caller that keeps a log file passes its own logger here; `NULL`
+  (default) prints to the console as before.
 
 - ...:
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">MALDIcellassay</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,6 +41,11 @@
       <small>Source: <a href="https://github.com/CeMOS-Mannheim/MALDIcellassay/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.1" id="maldicellassay-061">MALDIcellassay 0.6.1<a class="anchor" aria-label="anchor" href="#maldicellassay-061"></a></h2>
+<ul><li>
+<code><a href="../reference/calculateCurveFit.html">calculateCurveFit()</a></code> and <code><a href="../reference/fitCurve.html">fitCurve()</a></code> take an <code>onLog</code> function that receives <code>(level, message)</code> for every line the fit reports, so a caller with its own log file can keep the lines instead of reading them on the console. Without <code>onLog</code> nothing changes: the fitting prints to the console as before.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.0" id="maldicellassay-060">MALDIcellassay 0.6.0<a class="anchor" aria-label="anchor" href="#maldicellassay-060"></a></h2>
 <ul><li>getFittingParameters() reports <code>bottom</code> and <code>top</code> as <code>NA</code> when the curve does not reach that asymptote within the measured concentrations. A fold change, <code>V'</code> and a curve response score are only reported for a curve whose two asymptotes the data support - the score of an extrapolated curve said more about the fit than about the measurement.</li>

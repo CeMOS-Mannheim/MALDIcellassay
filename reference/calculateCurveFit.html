@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">MALDIcellassay</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -56,6 +56,7 @@
 <span>  conc <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fitModel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"prefer4PL"</span>, <span class="st">"best"</span>, <span class="st">"4PL"</span>, <span class="st">"5PL"</span>, <span class="st">"BC"</span><span class="op">)</span>,</span>
 <span>  progress <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  onLog <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -104,6 +105,14 @@ roughly describes becomes a five parameter curve.</p></dd>
 <dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
 <dd><p>Optional function called with <code>(done, total)</code> after every
 fitted feature, so a caller can report how far the fitting is.</p></dd>
+
+
+<dt id="arg-onlog">onLog<a class="anchor" aria-label="anchor" href="#arg-onlog"></a></dt>
+<dd><p>Optional function called with <code>(level, message)</code> for every
+line the fitting reports, <code>level</code> being <code>"DEBUG"</code>, <code>"INFO"</code>
+or <code>"WARN"</code>. A caller that keeps a log file passes its own
+logger here; <code>NULL</code> (default) prints to the console as
+before.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

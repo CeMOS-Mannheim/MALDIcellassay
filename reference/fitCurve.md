@@ -22,7 +22,8 @@ fitCurve(
   SinglePointRecal = TRUE,
   verbose = TRUE,
   fitEngine = "drc",
-  fitModel = c("prefer4PL", "best", "4PL", "5PL")
+  fitModel = c("prefer4PL", "best", "4PL", "5PL"),
+  onLog = NULL
 )
 ```
 
@@ -111,6 +112,13 @@ fitCurve(
   that a significant lack of fit means the family is too rigid - at the
   price of one more fit per feature.
 
+- onLog:
+
+  Optional function called with `(level, message)` for every line the
+  fit reports, `level` being `"DEBUG"`, `"INFO"` or `"WARN"`. A caller
+  that keeps a log file passes its own logger here; `NULL` (default)
+  prints to the console as before.
+
 ## Value
 
 Object of class `MALDIassay`. The most important slot is `fits` which
@@ -128,13 +136,13 @@ fitCurve(spec = Blank2022spec,
          normTol = 0.1,
          varFilterMethod = "mean") 
 #> found mz 760.585 in 32 / 32 spectra
-#> 14:53 mzshift was -0.07964664 in mean and 0.08278404  abs. max.
-#> 14:53 normalizing... 
-#> 14:53 aligning spectra... 
-#> 14:53 calculating mean spectra... 
-#> 14:53 Building intensity matrix and applying variance filter... 
+#> 08:37 mzshift was -0.07964664 in mean and 0.08278404  abs. max.
+#> 08:37 normalizing... 
+#> 08:37 aligning spectra... 
+#> 08:37 calculating mean spectra... 
+#> 08:37 Building intensity matrix and applying variance filter... 
 #>       Found 216 peaks in total.
-#> 14:53 fitting curves... 
+#> 08:37 fitting curves... 
 #>       Found 23 peaks with high variance using `mean` method.
 #> fitting 406.914 (1/23)
 #> fitting 428.004 (2/23)
@@ -159,7 +167,7 @@ fitCurve(spec = Blank2022spec,
 #> fitting 824.582 (21/23)
 #> fitting 832.601 (22/23)
 #> fitting 835.677 (23/23)
-#> 14:53 Done! 
+#> 08:37 Done! 
 #> ------MALDIassay object------
 #> 
 #> Including 8 concentrations,
